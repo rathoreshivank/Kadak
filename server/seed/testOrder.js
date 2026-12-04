@@ -1,9 +1,8 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import User from "../src/models/User.js";
-import Product from "../src/models/Product.js";
-import Cart from "../src/models/Cart.js";
-import Order from "../src/models/Order.js";
+import User from "../src/models/user.model.js";
+import Cart from "../src/models/cart.model.js";
+import Order from "../src/models/order.model.js";
 
 const test = async () => {
     await mongoose.connect(process.env.MONGODB_URI);

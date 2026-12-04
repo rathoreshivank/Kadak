@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import Product from "../src/models/Product.js";
+import Product from "../src/models/product.model.js";
 import products from "./products.js";
 
 const seed = async () => {

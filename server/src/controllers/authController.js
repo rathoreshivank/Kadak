@@ -1,4 +1,4 @@
-import User from "../models/User.js";
+import User from "../models/user.model.js";
 import generateToken from "../utils/generateToken.js";
 
 // Build the auth response payload with a fresh JWT and safe user fields (no password).

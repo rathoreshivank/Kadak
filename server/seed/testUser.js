@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import User from "../src/models/User.js";
+import User from "../src/models/user.model.js";
 
 const testUser = async () => {
   await mongoose.connect(process.env.MONGODB_URI);

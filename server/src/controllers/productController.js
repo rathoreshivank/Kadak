@@ -1,4 +1,4 @@
-import Product from "../models/Product.js";
+import Product from "../models/product.model.js";
 import * as productOptions from "../constants/productOptions.js";
 
 const parseList = (value) => {
