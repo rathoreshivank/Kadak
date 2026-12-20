@@ -3,9 +3,14 @@ import { ORDER_STATUSES, PAYMENT_STATUSES } from "../constants/orderOptions.js";
 
 const orderItemSchema = new mongoose.Schema(
   {
-    product: {
+    product: { 
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
+      required: true,
+    },
+      // kept so payment verification lowers the right variant's stock even if its label changes
+    variantId: {
+      type: mongoose.Schema.Types.ObjectId,
       required: true,
     },
     name: {
