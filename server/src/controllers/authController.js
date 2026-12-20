@@ -18,15 +18,24 @@ export const registerUser = async (req, res) => {
     // get user detail from client
     const { name, email, password } = req.body || {};
 
-    // Validate that all fields exist
-    if (!name || !email || !password) {
+    // Validate that all required fields exist and are strings
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       return res
         .status(400)
         .json({ message: "Please provide all required fields" });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     // check if email is already taken
-    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res
         .status(400)
@@ -34,10 +43,16 @@ export const registerUser = async (req, res) => {
     }
 
     // create the user
-    const user = await User.create({ name, email, password });
+    const user = await User.create({ name, email: normalizedEmail, password });
 
     res.status(201).json(formatUserResponse(user));
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Email already registered" });
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: error.message });
+    }
     res
       .status(500)
       .json({ message: "Server error", error: error.message });
@@ -49,8 +64,13 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body || {};
 
-    // Validate that all fields exist
-    if (!email || !password) {
+    // Validate that both fields exist and are strings
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({ message: "Please provide both email and password" });
     }
 

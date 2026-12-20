@@ -67,10 +67,11 @@ export const createOrder = async (req, res) => {
     }
 
     // create razorpay order first so we don't save a broken order if razorpay fails
+    // strip UUID hyphens so "rcpt_" + 32 hex chars stays within Razorpay's 40-char receipt limit
     const rzpOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
-      receipt: `rcpt_${Date.now()}`,
+      receipt: `rcpt_${crypto.randomUUID().replace(/-/g, "")}`,
     });
 
     const order = await Order.create({
@@ -128,10 +129,6 @@ export const verifyPayment = async (req, res) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
-    if (order.paymentStatus === "Paid") {
-      return res.status(200).json({ message: "Payment already verified", order });
-    }
-
     // rebuild the signature using our secret and compare with what razorpay sent
     const textToSign = razorpay_order_id + "|" + razorpay_payment_id;
     const expectedSignature = crypto
@@ -152,6 +149,10 @@ export const verifyPayment = async (req, res) => {
     );
     if (!isSignatureValid) {
       return res.status(400).json({ message: "Invalid payment signature" });
+    }
+
+    if (order.paymentStatus === "Paid") {
+      return res.status(200).json({ message: "Payment already verified", order });
     }
 
     // only flip to Paid if it isn't already Paid (stops double clicks from lowering stock twice)

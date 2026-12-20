@@ -29,7 +29,13 @@ export const addToCart = async (req, res) => {
         .json({ message: "productId and variantId are required" });
     }
 
-    if (!Number.isInteger(qty) || qty < 1) {
+    if (
+      quantity === null ||
+      quantity === "" ||
+      typeof quantity === "boolean" ||
+      !Number.isInteger(qty) ||
+      qty < 1
+    ) {
       return res
         .status(400)
         .json({ message: "Quantity must be a positive whole number" });
