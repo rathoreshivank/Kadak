@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/*
+ * Kadak Design System — single source of truth for every color, font, size,
+ * spacing value, border, and radius across the app.
+ *
+ * Extracted from the Blue Tokai reference screenshots & stylesheet:
+ * - Crisp white canvas alternating with warm cream / linen bands
+ * - Cormorant (400 / 400 italic / 500) for editorial headings
+ * - Jost (400 / 500 / 600, tracked uppercase) for nav, buttons, prices, labels
+ * - Strictly square corners (0px radius), hairline borders, zero heavy shadows
+ * - Flat powder-mist surface (#d3edf4) kept on footer & secondary surfaces
+ */
+@theme {
+  /* Color palette */
+  --color-bg: #ffffff;
+  --color-bg-warm: #fffaf0;
+  --color-bg-linen: #fff8ed;
+  --color-bg-subtle: #f9f9f9;
+  --color-surface: #ffffff;
+
+  --color-ink: #111111;
+  --color-ink-soft: #272727;
+  --color-muted: #555555;
+  --color-border: #e8e8e1;
+
+  --color-mist: #d3edf4;
+  --color-mist-deep: #90c1cf;
+  --color-sold-out: #b83a2d;
+
+  /* Typography */
+  --font-display: "Cormorant", Georgia, serif;
+  --font-sans: "Jost", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale */
+  --text-display-lg: 2.75rem;  /* 44px hero & major section titles */
+  --text-display: 2.25rem;     /* 36px page headings */
+  --text-title: 1.25rem;       /* 20px subheadings */
+  --text-body: 1rem;           /* 16px body copy */
+  --text-card: 0.875rem;       /* 14px product card titles */
+  --text-nav: 0.8125rem;       /* 13px uppercase nav & buttons */
+  --text-label: 0.75rem;       /* 12px micro labels & legal text */
+
+  /* Letter spacing */
+  --tracking-display: 0em;
+  --tracking-body: 0.02em;
+  --tracking-caps: 0.16em;
+  --tracking-nav: 0.18em;
+
+  /* Shape — strictly square, matching reference data-button_style="square" */
+  --radius-none: 0px;
+  --radius-button: 0px;
+  --radius-card: 0px;
+  --radius-input: 0px;
+
+  /* Spacing rhythm & layout */
+  --spacing-page: 1.5rem;      /* 24px horizontal gutter mobile */
+  --spacing-page-lg: 2.5rem;   /* 40px horizontal gutter desktop */
+  --spacing-section: 4.5rem;   /* 72px vertical section spacing */
+  --spacing-header: 5.5rem;    /* 88px header height */
+  --container-page: 82rem;     /* 1312px max width */
+
+  /* Shadows — restrained hairline only */
+  --shadow-none: none;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: var(--tracking-body);
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+  }
+}
+
+/* Shared layout helper so every page aligns to the same rhythm */
+.page-shell {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-page);
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding-inline: var(--spacing-page-lg);
+  }
+}
