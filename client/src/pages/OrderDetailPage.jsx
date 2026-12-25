@@ -47,6 +47,12 @@ export default function OrderDetailPage() {
             <p>
               Payment <Badge variant="mist">{order.paymentStatus}</Badge>
             </p>
+            <p>
+              Method · {order.paymentMethod === "cod" ? "Cash on Delivery" : "Razorpay"}
+            </p>
+            {order.paymentMethod === "cod" && order.paymentStatus === "Pending" && (
+              <p className="text-sm text-muted">Pay in cash when your order is delivered.</p>
+            )}
             {order.paidAt && <p>Paid on {new Date(order.paidAt).toLocaleString("en-IN")}</p>}
             {order.paymentInfo?.razorpayOrderId && (
               <p>Razorpay order · {order.paymentInfo.razorpayOrderId}</p>

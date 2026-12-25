@@ -1,7 +1,10 @@
 import { apiRequest } from "./client.js";
 
-export const createOrder = (shippingAddress) =>
-  apiRequest("/api/orders", { method: "POST", body: { shippingAddress } });
+export const createOrder = (shippingAddress, paymentMethod = "razorpay") =>
+  apiRequest("/api/orders", {
+    method: "POST",
+    body: { shippingAddress, paymentMethod },
+  });
 
 export const verifyPayment = (payload) =>
   apiRequest("/api/orders/verify", { method: "POST", body: payload });

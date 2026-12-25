@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { ORDER_STATUSES, PAYMENT_STATUSES } from "../constants/orderOptions.js";
+import { ORDER_STATUSES, PAYMENT_STATUSES, PAYMENT_METHODS } from "../constants/orderOptions.js";
 
 const orderItemSchema = new mongoose.Schema(
   {
@@ -99,6 +99,12 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: ORDER_STATUSES,
       default: "Pending",
+    },
+    paymentMethod: {
+      type: String,
+      enum: PAYMENT_METHODS,
+      default: "razorpay",
+      required: true,
     },
     paymentStatus: {
       type: String,

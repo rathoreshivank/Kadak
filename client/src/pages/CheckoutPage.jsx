@@ -27,17 +27,22 @@ export default function CheckoutPage() {
   const { user, token } = useAuth();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const [phase, setPhase] = useState("");
   const [message, setMessage] = useState("");
   const locked = useRef(false);
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
-    loadRazorpay();
     return () => {
       mounted.current = false;
     };
   }, []);
+  useEffect(() => {
+    if (paymentMethod === "razorpay") {
+      loadRazorpay();
+    }
+  }, [paymentMethod]);
   const blocked = data?.items.some((i) => i.quantity > i.stock);
   async function submit(e) {
     e.preventDefault();
@@ -48,6 +53,26 @@ export default function CheckoutPage() {
       return setMessage("Complete all six address fields.");
     if (!/^\d{10}$/.test(address.phone)) return setMessage("Enter a 10-digit phone number.");
     if (!/^\d{6}$/.test(address.pincode)) return setMessage("Enter a 6-digit pincode.");
+    const current = () => localStorage.getItem(TOKEN_KEY) === token;
+    if (paymentMethod === "cod") {
+      locked.current = true;
+      setPhase("Placing order…");
+      setMessage("");
+      try {
+        const { order } = await createOrder(address, "cod");
+        if (!current()) return;
+        for (const key of ["cart", "orders", "order", "products", "product", "adminOrders"])
+          client.invalidateQueries({ queryKey: [key] });
+        toast.success("Order placed — pay on delivery");
+        if (mounted.current) navigate("/orders/" + order._id, { replace: true });
+      } catch (err) {
+        locked.current = false;
+        setPhase("");
+        setMessage(err.message);
+        client.invalidateQueries({ queryKey: ["cart"] });
+      }
+      return;
+    }
     locked.current = true;
     setPhase("Creating order…");
     setMessage("");
@@ -55,14 +80,13 @@ export default function CheckoutPage() {
       locked.current = false;
       setPhase("");
     }
-    const current = () => localStorage.getItem(TOKEN_KEY) === token;
     try {
       if (!(await loadRazorpay()))
         throw new Error(
           "Payment window could not load. Check your connection or browser settings and retry.",
         );
       if (!mounted.current || !current()) return;
-      const { order, razorpayOrder, keyId } = await createOrder(address);
+      const { order, razorpayOrder, keyId } = await createOrder(address, "razorpay");
       if (!current()) return;
       client.invalidateQueries({ queryKey: ["orders"] });
       if (!mounted.current) return;
@@ -151,13 +175,59 @@ export default function CheckoutPage() {
                 </label>
               ))}
             </fieldset>
+            <fieldset disabled={!!phase} className="mt-8 border-t border-border pt-6">
+              <legend className="caps mb-4 block">Payment method</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    value: "razorpay",
+                    title: "Razorpay (Online)",
+                    detail: "UPI, cards, netbanking, or wallets",
+                  },
+                  {
+                    value: "cod",
+                    title: "Cash on Delivery",
+                    detail: "Pay in cash when your order arrives",
+                  },
+                ].map((option) => {
+                  const selected = paymentMethod === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`flex cursor-pointer items-start gap-3 rounded-none border p-4 transition-colors ${
+                        selected
+                          ? "border-ink bg-bg-warm"
+                          : "border-border bg-surface hover:border-ink/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={option.value}
+                        checked={selected}
+                        onChange={() => setPaymentMethod(option.value)}
+                        className="mt-1 accent-ink"
+                      />
+                      <span>
+                        <span className="block font-sans text-card font-medium text-ink">
+                          {option.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted">{option.detail}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
             <p className="my-5 text-sm text-muted">
-              Stock can change until payment. Keep this page open until verification finishes.
+              {paymentMethod === "cod"
+                ? "Stock is reserved when you place the order. Pay the courier in cash at delivery."
+                : "Stock can change until payment. Keep this page open until verification finishes."}
             </p>
             {blocked && <ErrorMessage message="Adjust unavailable quantities in your cart." />}
             {message && <ErrorMessage message={message} />}
             <Button type="submit" className="mt-5 w-full" disabled={busy || blocked || !!phase}>
-              {phase || "Pay with Razorpay"}
+              {phase || (paymentMethod === "cod" ? "Place COD Order" : "Pay with Razorpay")}
             </Button>
             {phase === "Verification pending" && (
               <Link className="mt-4 block underline" to="/orders">

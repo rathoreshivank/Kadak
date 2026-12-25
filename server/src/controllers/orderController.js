@@ -3,14 +3,45 @@ import razorpay from "../config/razorpay.js";
 import Order from "../models/order.model.js";
 import Cart from "../models/cart.model.js";
 import Product from "../models/product.model.js";
-import { ORDER_STATUSES } from "../constants/orderOptions.js";
+import { ORDER_STATUSES, PAYMENT_METHODS } from "../constants/orderOptions.js";
+
+// Lower variant stock, bump soldCount, and clear the user's cart after an order is confirmed.
+const finalizeInventoryAndCart = async (order, userId) => {
+  for (const item of order.items) {
+    const product = await Product.findById(item.product);
+    if (!product) continue;
+
+    const variant = product.variants.id(item.variantId);
+    if (!variant) continue;
+
+    if (variant.stock < item.quantity) {
+      console.warn(
+        `Not enough stock for order ${order._id}: ${product.name} (${variant.label})`
+      );
+      continue;
+    }
+
+    variant.stock -= item.quantity;
+    product.soldCount += item.quantity;
+    await product.save();
+  }
+
+  const cart = await Cart.findOne({ user: userId });
+  if (cart) {
+    cart.items = [];
+    await cart.save();
+  }
+};
 
 // POST /api/orders
 export const createOrder = async (req, res) => {
   try {
-    const { shippingAddress } = req.body || {};
+    const { shippingAddress, paymentMethod = "razorpay" } = req.body || {};
     if (!shippingAddress) {
       return res.status(400).json({ message: "Shipping address is required" });
+    }
+    if (!PAYMENT_METHODS.includes(paymentMethod)) {
+      return res.status(400).json({ message: "Invalid payment method" });
     }
 
     const cart = await Cart.findOne({ user: req.user._id }).populate(
@@ -66,6 +97,22 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ message: "Invalid order total" });
     }
 
+    // Cash on Delivery skips Razorpay: confirm order immediately, deduct stock, clear cart
+    if (paymentMethod === "cod") {
+      const order = await Order.create({
+        user: req.user._id,
+        items: orderItems,
+        shippingAddress,
+        totalAmount,
+        paymentMethod: "cod",
+        status: "Processing",
+        paymentStatus: "Pending",
+      });
+
+      await finalizeInventoryAndCart(order, req.user._id);
+      return res.status(201).json({ order });
+    }
+
     // create razorpay order first so we don't save a broken order if razorpay fails
     // strip UUID hyphens so "rcpt_" + 32 hex chars stays within Razorpay's 40-char receipt limit
     const rzpOrder = await razorpay.orders.create({
@@ -79,6 +126,7 @@ export const createOrder = async (req, res) => {
       items: orderItems,
       shippingAddress,
       totalAmount,
+      paymentMethod: "razorpay",
       paymentInfo: {
         razorpayOrderId: rzpOrder.id,
       },
@@ -177,32 +225,7 @@ export const verifyPayment = async (req, res) => {
         .json({ message: "Payment already verified", order: latestOrder });
     }
 
-    // lower variant stock and bump soldCount now that payment succeeded
-    for (const item of paidOrder.items) {
-      const product = await Product.findById(item.product);
-      if (!product) continue;
-
-      const variant = product.variants.id(item.variantId);
-      if (!variant) continue;
-
-      if (variant.stock < item.quantity) {
-        console.warn(
-          `Not enough stock for order ${paidOrder._id}: ${product.name} (${variant.label})`
-        );
-        continue;
-      }
-
-      variant.stock -= item.quantity;
-      product.soldCount += item.quantity;
-      await product.save();
-    }
-
-    // empty the user's cart
-    const cart = await Cart.findOne({ user: req.user._id });
-    if (cart) {
-      cart.items = [];
-      await cart.save();
-    }
+    await finalizeInventoryAndCart(paidOrder, req.user._id);
 
     res.status(200).json({ message: "Payment verified", order: paidOrder });
   } catch (error) {
@@ -295,16 +318,23 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
+    const isCod = order.paymentMethod === "cod";
     if (
       (status === "Shipped" || status === "Delivered") &&
+      !isCod &&
       order.paymentStatus !== "Paid"
     ) {
       return res.status(400).json({
-        message: "Cannot ship or deliver an unpaid order",
+        message: "Cannot ship or deliver an unpaid online order",
       });
     }
 
     order.status = status;
+    // Mark Cash on Delivery orders as Paid once the courier marks them Delivered
+    if (isCod && status === "Delivered" && order.paymentStatus !== "Paid") {
+      order.paymentStatus = "Paid";
+      order.paidAt = new Date();
+    }
     await order.save();
 
     res.status(200).json(order);

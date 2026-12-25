@@ -62,6 +62,9 @@ export default function OrderTable({ orders, renderStatus, loading }) {
                   >
                     {order.paymentStatus}
                   </Badge>
+                  <span className="ml-2 text-label uppercase tracking-caps text-muted">
+                    {order.paymentMethod === "cod" ? "COD" : "Online"}
+                  </span>
                 </td>
                 <td>
                   <span className="block text-muted md:hidden">Order status</span>

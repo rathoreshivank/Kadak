@@ -48,7 +48,9 @@ export default function AdminOrdersPage() {
           ))}
         </select>
       </div>
-      <p className="mb-6 text-muted">Only paid orders can be marked Shipped or Delivered.</p>
+      <p className="mb-6 text-muted">
+        Online orders must be paid before shipping; COD orders are marked Paid on delivery.
+      </p>
       {error && <ErrorMessage message={error.message} />}
       <div
         aria-busy={isFetching}
@@ -67,7 +69,11 @@ export default function AdminOrdersPage() {
               {statuses.map((s) => (
                 <option
                   key={s}
-                  disabled={order.paymentStatus !== "Paid" && ["Shipped", "Delivered"].includes(s)}
+                  disabled={
+                    order.paymentMethod !== "cod" &&
+                    order.paymentStatus !== "Paid" &&
+                    ["Shipped", "Delivered"].includes(s)
+                  }
                 >
                   {s}
                 </option>
