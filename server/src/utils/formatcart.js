@@ -10,15 +10,22 @@ const formatCart = async (cart) => {
   await cart.populate("items.product", "name slug images variants");
 
   const items = [];
+  const staleItemIds = [];
   let itemCount = 0;
   let subtotal = 0;
 
   for (const item of cart.items) {
     const product = item.product;
-    if (!product) continue; // skip if product was deleted from DB
+    if (!product) {
+      staleItemIds.push(item._id);
+      continue; // product was deleted from DB
+    }
 
     const variant = product.variants.id(item.variantId);
-    if (!variant) continue; // skip if that variant was removed
+    if (!variant) {
+      staleItemIds.push(item._id);
+      continue; // variant was removed from product
+    }
 
     const lineTotal = variant.price * item.quantity;
 
@@ -38,6 +45,14 @@ const formatCart = async (cart) => {
 
     itemCount += item.quantity;
     subtotal += lineTotal;
+  }
+
+  // Remove ghost entries after iteration so mutating cart.items never skips items.
+  if (staleItemIds.length > 0) {
+    for (const staleId of staleItemIds) {
+      cart.items.id(staleId)?.deleteOne();
+    }
+    await cart.save();
   }
 
   return {
