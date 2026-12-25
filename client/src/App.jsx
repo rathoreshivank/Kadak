@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Skeleton from "./components/ui/Skeleton.jsx";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -51,6 +51,7 @@ export default function App() {
             </Route>
 
             <Route element={<AdminRoute />}>
+              <Route path="/admin" element={<Navigate to="/admin/products" replace />} />
               <Route path="/admin/products" element={<AdminProductsPage />} />
               <Route path="/admin/orders" element={<AdminOrdersPage />} />
             </Route>
