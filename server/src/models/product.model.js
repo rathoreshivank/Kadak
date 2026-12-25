@@ -141,6 +141,11 @@ productSchema.pre("save", function () {
   }
 });
 
+// Targeted indexes matching real storefront & admin queries
+productSchema.index({ category: 1, basePrice: 1, _id: 1 });
+productSchema.index({ soldCount: -1, _id: -1 });
+productSchema.index({ createdAt: -1, _id: -1 });
+
 const Product = mongoose.model("Product", productSchema);
 
 export default Product;

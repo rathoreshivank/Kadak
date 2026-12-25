@@ -128,6 +128,11 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Targeted indexes matching customer history, admin filtering, and Razorpay lookups
+orderSchema.index({ user: 1, createdAt: -1, _id: -1 });
+orderSchema.index({ status: 1, createdAt: -1, _id: -1 });
+orderSchema.index({ "paymentInfo.razorpayOrderId": 1 }, { sparse: true });
+
 const Order = mongoose.model("Order", orderSchema);
 
 export default Order;
