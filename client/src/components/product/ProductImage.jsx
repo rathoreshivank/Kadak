@@ -12,16 +12,28 @@ function illustration(product) {
 }
 export default function ProductImage({ product, index = 0, mini = false, primary = false }) {
   const [failed, setFailed] = useState();
-  const src = optimizeImage(
-    product.images?.[index] || product.image,
-    mini ? 160 : primary ? 1100 : 540,
-  );
+  const raw = product.images?.[index] || product.image;
+  const src = optimizeImage(raw, mini ? 160 : primary ? 1100 : 540);
+  const isCloudinary = Boolean(raw?.includes("res.cloudinary.com") && raw?.includes("/upload/"));
+  const srcSet = !isCloudinary || mini
+    ? undefined
+    : (primary ? [640, 960, 1100] : [360, 540, 720])
+        .map((w) => `${optimizeImage(raw, w)} ${w}w`)
+        .join(", ");
+  const sizes = !srcSet
+    ? undefined
+    : primary
+      ? "(min-width: 1024px) 520px, (min-width: 768px) 46vw, 94vw"
+      : "(min-width: 1024px) 280px, (min-width: 768px) 30vw, 46vw";
+
   if (src && failed !== src)
     return (
       <img
         className="absolute inset-0 size-full object-cover"
         alt={product.name}
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         loading={primary ? undefined : "lazy"}
         fetchPriority={primary ? "high" : undefined}
         decoding="async"

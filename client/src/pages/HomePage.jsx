@@ -21,7 +21,7 @@ const slides = [
     note: "Single-estate filter roasts and small-lot Assam teas, packed to order.",
     cta: "Shop All",
     to: "/shop",
-    image: "/morning.jpg",
+    image: "/morning.webp",
     alt: "South Indian filter coffee in a steel tumbler beside a glass of cutting chai",
   },
   {
@@ -38,7 +38,7 @@ const slides = [
     note: "Light, medium and dark roasts for pour-over, moka pot and filter.",
     cta: "Explore Coffee",
     to: "/shop?category=coffee",
-    image: "/hero-coffee.jpg",
+    image: "/hero-coffee.webp",
     alt: "Pour-over coffee carafe beside roasted whole Arabica beans in morning sunlight",
   },
   {
@@ -55,7 +55,7 @@ const slides = [
     note: "Whole-leaf harvests and hand-blended spices for everyday cups.",
     cta: "Explore Tea & Chai",
     to: "/shop?category=tea",
-    image: "/hero-tea.jpg",
+    image: "/hero-tea.webp",
     alt: "Terracotta teapot beside loose black tea leaves, green cardamom and cinnamon",
   },
 ];
@@ -234,10 +234,10 @@ export default function HomePage() {
             </Link>
           </div>
           <img
-            src="/feature-brew.jpg"
+            src="/feature-brew.webp"
             alt="French press, moka pot, steel filter and pour-over dripper on a linen cloth"
-            width="1200"
-            height="900"
+            width="1152"
+            height="864"
             loading="lazy"
             decoding="async"
             className="aspect-[4/5] w-full rounded-t-full object-cover sm:aspect-[5/4] md:aspect-[5/6]"
@@ -260,10 +260,10 @@ export default function HomePage() {
           </p>
           <div className="scallop-bottom mt-10 overflow-hidden bg-bg-linen">
             <img
-              src="/estate-story.jpg"
+              src="/estate-story.webp"
               alt="Coffee cherries drying on raised beds at a misty Western Ghats estate"
-              width="1800"
-              height="1013"
+              width="1344"
+              height="756"
               loading="lazy"
               decoding="async"
               className="aspect-[16/9] w-full object-cover md:aspect-[21/9]"

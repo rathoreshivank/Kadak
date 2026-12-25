@@ -19,7 +19,7 @@ const PAGE_SIZE = 12;
 
 const banners = {
   all: {
-    image: "/morning.jpg",
+    image: "/morning.webp",
     eyebrow: "Roasted fresh, packed to order",
     title: (
       <>
@@ -28,7 +28,7 @@ const banners = {
     ),
   },
   coffee: {
-    image: "/hero-coffee.jpg",
+    image: "/hero-coffee.webp",
     eyebrow: "Chikmagalur · Coorg · Nilgiris",
     title: (
       <>
@@ -37,7 +37,7 @@ const banners = {
     ),
   },
   tea: {
-    image: "/hero-tea.jpg",
+    image: "/hero-tea.webp",
     eyebrow: "Assam · Darjeeling · Spices",
     title: (
       <>
