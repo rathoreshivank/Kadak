@@ -1,839 +1,331 @@
-const products = [
-  // ==================== COFFEES (26) ====================
-  {
-    name: "Attikan Estate",
-    slug: "attikan-estate",
-    description: "Smooth medium roast from the hills of Karnataka with balanced sweetness.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Chocolatey", "Nutty"],
-    tastingNotes: ["Cocoa", "Roasted Almond", "Caramel"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,200m", brewTemp: "92°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 499, stock: 20 },
-      { label: "500g", price: 899, stock: 10 },
-    ],
-    soldCount: 340,
-  },
-  {
-    name: "Baba Budangiri Reserve",
-    slug: "baba-budangiri-reserve",
-    description: "Single-estate Arabica with velvety dark cocoa notes and a nutty finish.",
-    category: "coffee",
-    roastLevel: "Medium Dark",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Chocolatey", "Bold"],
-    tastingNotes: ["Dark Chocolate", "Walnut", "Molasses"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,350m", brewTemp: "93°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 549, stock: 18 },
-      { label: "500g", price: 999, stock: 8 },
-    ],
-    soldCount: 280,
-  },
-  {
-    name: "Coorg Honey Sun-Dried",
-    slug: "coorg-honey-sun-dried",
-    description: "Sweet honey-processed Arabica grown under silver oak shade in Kodagu.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Nutty"],
-    tastingNotes: ["Wild Honey", "Jasmine", "Hazelnut"],
-    quickFacts: { origin: "Coorg, Karnataka", altitude: "1,150m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 599, stock: 14 },
-      { label: "500g", price: 1099, stock: 6 },
-    ],
-    soldCount: 195,
-  },
-  {
-    name: "Monsoon Malabar AA",
-    slug: "monsoon-malabar-aa",
-    description: "Iconic low-acidity coastal coffee exposed to monsoon winds for rich body.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold", "Chocolatey"],
-    tastingNotes: ["Baker's Chocolate", "Toasted Oak", "Spice"],
-    quickFacts: { origin: "Malabar Coast, Kerala", altitude: "900m", brewTemp: "94°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 499, stock: 25 },
-      { label: "500g", price: 899, stock: 12 },
-    ],
-    soldCount: 410,
-  },
-  {
-    name: "Araku Valley Organic",
-    slug: "araku-valley-organic",
-    description: "Bright and delicate tribal-grown Arabica from the Eastern Ghats.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Orange Blossom", "Apricot", "Cane Sugar"],
-    quickFacts: { origin: "Araku Valley, Andhra Pradesh", altitude: "1,100m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 649, stock: 12 },
-      { label: "500g", price: 1199, stock: 5 },
-    ],
-    soldCount: 150,
-  },
-  {
-    name: "Nilgiri Peak Espresso",
-    slug: "nilgiri-peak-espresso",
-    description: "Syrupy espresso blend crafted for rich crema and flat whites.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold", "Chocolatey"],
-    tastingNotes: ["Espresso", "Bittersweet Cocoa", "Brown Sugar"],
-    quickFacts: { origin: "Nilgiris, Tamil Nadu", altitude: "1,400m", brewTemp: "93°C", steepTime: "30 sec", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 479, stock: 30 },
-      { label: "500g", price: 879, stock: 15 },
-    ],
-    soldCount: 390,
-  },
-  {
-    name: "Ratnagiri Estate Natural",
-    slug: "ratnagiri-estate-natural",
-    description: "Fruit-forward natural process lot with layered florals and almond sweetness.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Nutty"],
-    tastingNotes: ["Rosehip", "Marzipan", "Red Grape"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,450m", brewTemp: "91°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 699, stock: 0 },
-      { label: "500g", price: 1299, stock: 0 },
-    ],
-    soldCount: 225,
-  },
-  {
-    name: "Kerehaklu Micro-Lot",
-    slug: "kerehaklu-micro-lot",
-    description: "Small-batch washed Arabica with crisp acidity and milk chocolate finish.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Chocolatey", "Floral"],
-    tastingNotes: ["Milk Chocolate", "Bergamot", "Toffee"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,300m", brewTemp: "92°C", steepTime: "3.5 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 599, stock: 16 },
-      { label: "500g", price: 1099, stock: 9 },
-    ],
-    soldCount: 165,
-  },
-  {
-    name: "Kadak South Filter Blend",
-    slug: "kadak-south-filter-blend",
-    description: "80:20 Arabica-Robusta blend engineered for classic frothy South Indian filter kaapi.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold", "Nutty"],
-    tastingNotes: ["Roasted Peanut", "Jaggery", "Dark Roast"],
-    quickFacts: { origin: "Coorg & Chikmagalur", altitude: "1,050m", brewTemp: "96°C", steepTime: "15 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 349, stock: 40 },
-      { label: "500g", price: 649, stock: 22 },
-    ],
-    soldCount: 520,
-  },
-  {
-    name: "Wayanad Wild Robusta",
-    slug: "wayanad-wild-robusta",
-    description: "Punchy, high-caffeine specialty Robusta with dense crema and nutty depth.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Bold", "Nutty"],
-    tastingNotes: ["Hazelnut", "Black Pepper", "Dark Cocoa"],
-    quickFacts: { origin: "Wayanad, Kerala", altitude: "850m", brewTemp: "94°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 399, stock: 26 },
-      { label: "500g", price: 749, stock: 11 },
-    ],
-    soldCount: 270,
-  },
-  {
-    name: "Harley Estate Washed",
-    slug: "harley-estate-washed",
-    description: "Clean, everyday balanced cup with toasted almond and caramel notes.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Nutty", "Chocolatey"],
-    tastingNotes: ["Almond", "Caramel", "Sweet Cream"],
-    quickFacts: { origin: "Sakleshpur, Karnataka", altitude: "1,100m", brewTemp: "92°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 449, stock: 22 },
-      { label: "500g", price: 829, stock: 10 },
-    ],
-    soldCount: 310,
-  },
-  {
-    name: "Yercaud Hill Station Roast",
-    slug: "yercaud-hill-station-roast",
-    description: "Mellow medium-dark coffee from the Shevaroy Hills with zero bitterness.",
-    category: "coffee",
-    roastLevel: "Medium Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Chocolatey", "Nutty"],
-    tastingNotes: ["Fudge", "Cashew", "Cinnamon"],
-    quickFacts: { origin: "Yercaud, Tamil Nadu", altitude: "1,250m", brewTemp: "93°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 499, stock: 19 },
-      { label: "500g", price: 919, stock: 7 },
-    ],
-    soldCount: 140,
-  },
-  {
-    name: "Balmaadi Wild Biodynamic",
-    slug: "balmaadi-wild-biodynamic",
-    description: "Rainforest-grown biodynamic Arabica with aromatic jasmine and honeyed sweetness.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Jasmine", "White Peach", "Honey"],
-    quickFacts: { origin: "Nilgiris, Tamil Nadu", altitude: "1,500m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "250g", price: 679, stock: 9 },
-      { label: "500g", price: 1249, stock: 0 },
-    ],
-    soldCount: 112,
-  },
-  {
-    name: "Palani Hills Morning Brew",
-    slug: "palani-hills-morning-brew",
-    description: "Bright morning pour-over roast with clean nutty sweetness and lingering cocoa.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Nutty", "Chocolatey"],
-    tastingNotes: ["Pecan", "Milk Chocolate", "Mandarin"],
-    quickFacts: { origin: "Kodaikanal, Tamil Nadu", altitude: "1,350m", brewTemp: "91°C", steepTime: "3.5 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 529, stock: 15 },
-      { label: "500g", price: 979, stock: 8 },
-    ],
-    soldCount: 185,
-  },
-  {
-    name: "Riverdale N72",
-    slug: "riverdale-n72",
-    description: "72-hour fermented experimental lot bursting with floral aromatics and silky body.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Chocolatey"],
-    tastingNotes: ["Hibiscus", "Cacao Nib", "Plum"],
-    quickFacts: { origin: "Yercaud, Tamil Nadu", altitude: "1,400m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 729, stock: 7 },
-      { label: "500g", price: 1349, stock: 4 },
-    ],
-    soldCount: 260,
-  },
-  {
-    name: "Thogarihunkal Peaberry",
-    slug: "thogarihunkal-peaberry",
-    description: "Dense single-seed peaberries roasted medium-dark for intense sweetness.",
-    category: "coffee",
-    roastLevel: "Medium Dark",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Bold", "Nutty"],
-    tastingNotes: ["Roasted Hazelnut", "Butterscotch", "Cocoa"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,280m", brewTemp: "92°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 549, stock: 17 },
-      { label: "500g", price: 999, stock: 9 },
-    ],
-    soldCount: 205,
-  },
-  {
-    name: "Sikkim Temi Roast",
-    slug: "sikkim-temi-roast",
-    description: "Rare Himalayan shade-grown coffee with crisp floral clarity and light body.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Honeysuckle", "Lemon Zest", "Almond"],
-    quickFacts: { origin: "Temi, Sikkim", altitude: "1,600m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "250g", price: 699, stock: 0 },
-      { label: "500g", price: 1299, stock: 0 },
-    ],
-    soldCount: 88,
-  },
-  {
-    name: "Nagaland Naga Hills",
-    slug: "nagaland-naga-hills",
-    description: "High-altitude Northeast Arabica with smoky chocolate richness.",
-    category: "coffee",
-    roastLevel: "Medium Dark",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Chocolatey", "Bold"],
-    tastingNotes: ["Dark Cocoa", "Smoky Caramel", "Clove"],
-    quickFacts: { origin: "Mokokchung, Nagaland", altitude: "1,450m", brewTemp: "93°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 579, stock: 13 },
-      { label: "500g", price: 1069, stock: 6 },
-    ],
-    soldCount: 130,
-  },
-  {
-    name: "Kalledevarapura Pulp Sun-Dried",
-    slug: "kalledevarapura-pulp-sun-dried",
-    description: "Sweet, creamy cup from Chikmagalur tailored for AeroPress and French Press.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Chocolatey", "Nutty"],
-    tastingNotes: ["Praline", "Milk Chocolate", "Raisin"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,320m", brewTemp: "92°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 499, stock: 24 },
-      { label: "500g", price: 899, stock: 12 },
-    ],
-    soldCount: 295,
-  },
-  {
-    name: "Midnight French Roast",
-    slug: "midnight-french-roast",
-    description: "Our darkest, boldest roast built to cut cleanly through chilled or steamed milk.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold"],
-    tastingNotes: ["Bittersweet Chocolate", "Charred Sugar", "Smoky"],
-    quickFacts: { origin: "Kodagu, Karnataka", altitude: "1,100m", brewTemp: "95°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 429, stock: 28 },
-      { label: "500g", price: 799, stock: 15 },
-    ],
-    soldCount: 360,
-  },
-  {
-    name: "Sandalwood Estate Cold Brew",
-    slug: "sandalwood-estate-cold-brew",
-    description: "Coarse-ready medium roast formulated for sweet, low-acid overnight cold brew.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Chocolatey", "Nutty"],
-    tastingNotes: ["Toffee", "Peanut Butter", "Cocoa"],
-    quickFacts: { origin: "Coorg, Karnataka", altitude: "1,180m", brewTemp: "Room Temp", steepTime: "16 hr", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 459, stock: 21 },
-      { label: "500g", price: 849, stock: 11 },
-    ],
-    soldCount: 315,
-  },
-  {
-    name: "Mellankolly Reserve",
-    slug: "mellankolly-reserve",
-    description: "Nutty, comforting medium-dark coffee with notes of toasted cashews and cocoa.",
-    category: "coffee",
-    roastLevel: "Medium Dark",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Nutty", "Chocolatey"],
-    tastingNotes: ["Cashew", "Dark Chocolate", "Nutmeg"],
-    quickFacts: { origin: "Wayanad, Kerala", altitude: "980m", brewTemp: "93°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 489, stock: 16 },
-      { label: "500g", price: 899, stock: 9 },
-    ],
-    soldCount: 155,
-  },
-  {
-    name: "Biligiri Rangan Hills",
-    slug: "biligiri-rangan-hills",
-    description: "Forest-canopy grown Arabica with balanced sweetness and gentle floral lift.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Nutty"],
-    tastingNotes: ["Chamomile", "Toasted Almond", "Honey"],
-    quickFacts: { origin: "BR Hills, Karnataka", altitude: "1,500m", brewTemp: "91°C", steepTime: "3.5 min", caffeine: "Medium" },
-    variants: [
-      { label: "250g", price: 569, stock: 11 },
-      { label: "500g", price: 1049, stock: 5 },
-    ],
-    soldCount: 122,
-  },
-  {
-    name: "Koraput Misty Valley",
-    slug: "koraput-misty-valley",
-    description: "Silky Odisha specialty coffee with bright berry-floral tones and cocoa body.",
-    category: "coffee",
-    roastLevel: "Light",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Chocolatey"],
-    tastingNotes: ["Elderflower", "Cocoa", "Sweet Plum"],
-    quickFacts: { origin: "Koraput, Odisha", altitude: "1,000m", brewTemp: "90°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "250g", price: 539, stock: 14 },
-      { label: "500g", price: 999, stock: 7 },
-    ],
-    soldCount: 98,
-  },
-  {
-    name: "Chikmagalur Decaf Nightcap",
-    slug: "chikmagalur-decaf-nightcap",
-    description: "Swiss-water decaffeinated medium roast so you can enjoy rich coffee after dinner.",
-    category: "coffee",
-    roastLevel: "Medium",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Chocolatey", "Nutty"],
-    tastingNotes: ["Milk Chocolate", "Roasted Almond", "Vanilla"],
-    quickFacts: { origin: "Chikmagalur, Karnataka", altitude: "1,200m", brewTemp: "92°C", steepTime: "4 min", caffeine: "Low" },
-    variants: [
-      { label: "250g", price: 629, stock: 10 },
-      { label: "500g", price: 1149, stock: 4 },
-    ],
-    soldCount: 175,
-  },
-  {
-    name: "Dakshina Bold Moka",
-    slug: "dakshina-bold-moka",
-    description: "Intense, heavy-bodied roast crafted for stovetop Moka Pot lovers.",
-    category: "coffee",
-    roastLevel: "Dark",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Bold", "Chocolatey"],
-    tastingNotes: ["Bittersweet Cocoa", "Espresso", "Molasses"],
-    quickFacts: { origin: "Hassan, Karnataka", altitude: "1,150m", brewTemp: "94°C", steepTime: "3 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 469, stock: 0 },
-      { label: "500g", price: 869, stock: 0 },
-    ],
-    soldCount: 240,
-  },
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-  // ==================== TEAS (26) ====================
-  {
-    name: "Kadak Masala Chai",
-    slug: "kadak-masala-chai",
-    description: "Strong Assam CTC chai blended with crushed ginger, cardamom, and clove.",
-    category: "tea",
-    teaType: "Masala Chai",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Spiced", "Bold"],
-    tastingNotes: ["Ginger", "Cardamom", "Clove"],
-    quickFacts: { origin: "Assam", brewTemp: "100°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 249, stock: 30 },
-      { label: "250g", price: 549, stock: 0 },
-    ],
-    soldCount: 610,
-  },
-  {
-    name: "Upper Assam Second Flush",
-    slug: "upper-assam-second-flush",
-    description: "Golden-tipped orthodox black tea bursting with rich malty warmth.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["With Milk", "Without Milk"],
-    flavourProfile: ["Malty", "Bold"],
-    tastingNotes: ["Malt", "Raisin", "Honey"],
-    quickFacts: { origin: "Dibrugarh, Assam", altitude: "150m", brewTemp: "95°C", steepTime: "3.5 min", caffeine: "High" },
-    variants: [
-      { label: "100g", price: 329, stock: 24 },
-      { label: "250g", price: 749, stock: 12 },
-    ],
-    soldCount: 380,
-  },
-  {
-    name: "Darjeeling First Flush Castleton",
-    slug: "darjeeling-first-flush-castleton",
-    description: "Spring-harvested Champagne of Teas with crisp muscatel and floral aroma.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["White Grape", "Spring Blossom", "Peach"],
-    quickFacts: { origin: "Darjeeling, West Bengal", altitude: "1,800m", brewTemp: "88°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 599, stock: 15 },
-      { label: "250g", price: 1399, stock: 6 },
-    ],
-    soldCount: 290,
-  },
-  {
-    name: "Kangra Valley Emerald Green",
-    slug: "kangra-valley-emerald-green",
-    description: "Smooth Himalayan green tea with clean vegetal sweetness and zero astringency.",
-    category: "tea",
-    teaType: "Green",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Steamed Greens", "Sweet Pea", "Orchid"],
-    quickFacts: { origin: "Palampur, Himachal Pradesh", altitude: "1,300m", brewTemp: "80°C", steepTime: "2 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 349, stock: 22 },
-      { label: "250g", price: 799, stock: 10 },
-    ],
-    soldCount: 265,
-  },
-  {
-    name: "Darjeeling Moonlight Oolong",
-    slug: "darjeeling-moonlight-oolong",
-    description: "Semi-oxidized rolled leaves yielding creamy floral notes and honeyed warmth.",
-    category: "tea",
-    teaType: "Oolong",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Malty"],
-    tastingNotes: ["Orchid", "Baked Pear", "Wild Honey"],
-    quickFacts: { origin: "Kurseong, Darjeeling", altitude: "1,550m", brewTemp: "88°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 549, stock: 14 },
-      { label: "250g", price: 1249, stock: 5 },
-    ],
-    soldCount: 175,
-  },
-  {
-    name: "Nilgiri Silver Tips White",
-    slug: "nilgiri-silver-tips-white",
-    description: "Hand-plucked silver buds dried gently for a delicate, sweet floral infusion.",
-    category: "tea",
-    teaType: "White",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Honeysuckle", "Melon", "Sweet Hay"],
-    quickFacts: { origin: "Coonoor, Tamil Nadu", altitude: "1,850m", brewTemp: "78°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "50g", price: 699, stock: 10 },
-      { label: "100g", price: 1299, stock: 4 },
-    ],
-    soldCount: 145,
-  },
-  {
-    name: "Kashmiri Kahwa Saffron",
-    slug: "kashmiri-kahwa-saffron",
-    description: "Traditional green tea infused with Pampore saffron, cinnamon, cardamom, and almonds.",
-    category: "tea",
-    teaType: "Green",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Spiced", "Floral"],
-    tastingNotes: ["Saffron", "Cardamom", "Rose Petal"],
-    quickFacts: { origin: "Kashmir & Kangra", altitude: "1,600m", brewTemp: "85°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 499, stock: 19 },
-      { label: "250g", price: 1099, stock: 8 },
-    ],
-    soldCount: 350,
-  },
-  {
-    name: "Tulsi Ginger Immunity",
-    slug: "tulsi-ginger-immunity",
-    description: "Caffeine-free herbal blend of Rama & Krishna Tulsi with warming dry ginger.",
-    category: "tea",
-    teaType: "Herbal",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Spiced", "Floral"],
-    tastingNotes: ["Holy Basil", "Ginger", "Lemongrass"],
-    quickFacts: { origin: "Uttarakhand", altitude: "900m", brewTemp: "98°C", steepTime: "5 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 279, stock: 32 },
-      { label: "250g", price: 599, stock: 15 },
-    ],
-    soldCount: 430,
-  },
-  {
-    name: "Bombay Cutting Chai",
-    slug: "bombay-cutting-chai",
-    description: "Extra-strong street-style CTC with green cardamom and black pepper kick.",
-    category: "tea",
-    teaType: "Masala Chai",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold", "Spiced"],
-    tastingNotes: ["Cardamom", "Black Pepper", "Rich Malt"],
-    quickFacts: { origin: "Assam", brewTemp: "100°C", steepTime: "5 min", caffeine: "High" },
-    variants: [
-      { label: "100g", price: 229, stock: 45 },
-      { label: "250g", price: 499, stock: 22 },
-    ],
-    soldCount: 540,
-  },
-  {
-    name: "Munnar Misty Frost Black",
-    slug: "munnar-misty-frost-black",
-    description: "High-grown Kerala black tea with bright briskness and brisk malty finish.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Malty", "Bold"],
-    tastingNotes: ["Toasted Malt", "Dried Fig", "Citrus"],
-    quickFacts: { origin: "Munnar, Kerala", altitude: "1,700m", brewTemp: "95°C", steepTime: "3 min", caffeine: "High" },
-    variants: [
-      { label: "100g", price: 319, stock: 20 },
-      { label: "250g", price: 699, stock: 10 },
-    ],
-    soldCount: 215,
-  },
-  {
-    name: "Jasmine Pearl Blossom",
-    slug: "jasmine-pearl-blossom",
-    description: "Hand-rolled green tea pearls scented five times with fresh night-blooming jasmine.",
-    category: "tea",
-    teaType: "Green",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Jasmine", "Honeydew", "Silky Green"],
-    quickFacts: { origin: "Darjeeling", altitude: "1,400m", brewTemp: "82°C", steepTime: "2.5 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 449, stock: 16 },
-      { label: "250g", price: 999, stock: 7 },
-    ],
-    soldCount: 235,
-  },
-  {
-    name: "Chamomile Lavender Calm",
-    slug: "chamomile-lavender-calm",
-    description: "Soothing whole-flower bedtime infusion with golden Egyptian chamomile and lavender.",
-    category: "tea",
-    teaType: "Herbal",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Chamomile", "Lavender", "Apple Blossom"],
-    quickFacts: { origin: "Himachal Pradesh", altitude: "1,200m", brewTemp: "96°C", steepTime: "5 min", caffeine: "Low" },
-    variants: [
-      { label: "75g", price: 299, stock: 25 },
-      { label: "150g", price: 549, stock: 12 },
-    ],
-    soldCount: 310,
-  },
-  {
-    name: "Royal Rose Elaichi Chai",
-    slug: "royal-rose-elaichi-chai",
-    description: "Fragrant Assam black tea layered with real dried rose petals and green cardamom.",
-    category: "tea",
-    teaType: "Masala Chai",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Spiced", "Floral"],
-    tastingNotes: ["Rose", "Green Cardamom", "Creamy Malt"],
-    quickFacts: { origin: "Assam & Kannauj", brewTemp: "100°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 299, stock: 27 },
-      { label: "250g", price: 649, stock: 13 },
-    ],
-    soldCount: 395,
-  },
-  {
-    name: "Arunachal Roasted Oolong",
-    slug: "arunachal-roasted-oolong",
-    description: "Charcoal-kissed high-mountain oolong with deep amber liquor and toasted warmth.",
-    category: "tea",
-    teaType: "Oolong",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Malty", "Bold"],
-    tastingNotes: ["Roasted Barley", "Brown Sugar", "Stone Fruit"],
-    quickFacts: { origin: "Siang Valley, Arunachal Pradesh", altitude: "1,500m", brewTemp: "92°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 579, stock: 0 },
-      { label: "250g", price: 1299, stock: 0 },
-    ],
-    soldCount: 118,
-  },
-  {
-    name: "Sikkim Temi White Peony",
-    slug: "sikkim-temi-white-peony",
-    description: "Organic Himalayan white tea combining silver buds and young leaves for sweet depth.",
-    category: "tea",
-    teaType: "White",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Malty"],
-    tastingNotes: ["Nectarine", "Meadow Hay", "Vanilla"],
-    quickFacts: { origin: "Temi, Sikkim", altitude: "1,650m", brewTemp: "80°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "50g", price: 649, stock: 11 },
-      { label: "100g", price: 1199, stock: 5 },
-    ],
-    soldCount: 104,
-  },
-  {
-    name: "Darjeeling Autumnal Gold",
-    slug: "darjeeling-autumnal-gold",
-    description: "Mellow late-season Darjeeling black tea with warm woody richness.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Malty"],
-    tastingNotes: ["Roasted Malt", "Apricot", "Warm Oak"],
-    quickFacts: { origin: "Darjeeling, West Bengal", altitude: "1,700m", brewTemp: "92°C", steepTime: "3.5 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 429, stock: 18 },
-      { label: "250g", price: 949, stock: 9 },
-    ],
-    soldCount: 190,
-  },
-  {
-    name: "Mint Spearmint Refresh",
-    slug: "mint-spearmint-refresh",
-    description: "Crisp Himalayan green tea blended with garden-fresh pudina and spearmint leaves.",
-    category: "tea",
-    teaType: "Green",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Peppermint", "Spearmint", "Sweet Grass"],
-    quickFacts: { origin: "Kangra, Himachal Pradesh", altitude: "1,250m", brewTemp: "80°C", steepTime: "2.5 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 289, stock: 26 },
-      { label: "250g", price: 629, stock: 14 },
-    ],
-    soldCount: 275,
-  },
-  {
-    name: "Cinnamon Clove Winter Chai",
-    slug: "cinnamon-clove-winter-chai",
-    description: "Cozy spiced chai packed with Ceylon cinnamon, whole cloves, and star anise.",
-    category: "tea",
-    teaType: "Masala Chai",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Spiced"],
-    tastingNotes: ["Cinnamon", "Star Anise", "Clove"],
-    quickFacts: { origin: "Assam & Kerala", brewTemp: "100°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 269, stock: 21 },
-      { label: "250g", price: 579, stock: 10 },
-    ],
-    soldCount: 320,
-  },
-  {
-    name: "Hibiscus Berry Cooler",
-    slug: "hibiscus-berry-cooler",
-    description: "Ruby-red tangy herbal tisane built to shine hot or poured over ice.",
-    category: "tea",
-    teaType: "Herbal",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["Hibiscus", "Cranberry", "Pomegranate"],
-    quickFacts: { origin: "Meghalaya", brewTemp: "98°C", steepTime: "5 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 319, stock: 19 },
-      { label: "250g", price: 679, stock: 8 },
-    ],
-    soldCount: 210,
-  },
-  {
-    name: "Assam Gold CTC Breakfast",
-    slug: "assam-gold-ctc-breakfast",
-    description: "Everyday brisk morning Assam CTC that brews thick, copper-bright milk tea.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Bold", "Malty"],
-    tastingNotes: ["Rich Malt", "Caramel", "Brisk"],
-    quickFacts: { origin: "Jorhat, Assam", altitude: "120m", brewTemp: "100°C", steepTime: "4 min", caffeine: "High" },
-    variants: [
-      { label: "250g", price: 249, stock: 50 },
-      { label: "500g", price: 459, stock: 30 },
-    ],
-    soldCount: 490,
-  },
-  {
-    name: "Meghalaya Bamboo Oolong",
-    slug: "meghalaya-bamboo-oolong",
-    description: "Mineral-rich smoky-floral oolong from the Khasi Hills with crisp orchid notes.",
-    category: "tea",
-    teaType: "Oolong",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral", "Bold"],
-    tastingNotes: ["Orchid", "Bamboo", "Toasted Sesame"],
-    quickFacts: { origin: "East Khasi Hills, Meghalaya", altitude: "1,400m", brewTemp: "88°C", steepTime: "3 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 499, stock: 12 },
-      { label: "250g", price: 1099, stock: 5 },
-    ],
-    soldCount: 138,
-  },
-  {
-    name: "Turmeric Ashwagandha Golden",
-    slug: "turmeric-ashwagandha-golden",
-    description: "Earthy Lakadong turmeric herbal infusion balanced with black pepper and fennel.",
-    category: "tea",
-    teaType: "Herbal",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Spiced"],
-    tastingNotes: ["Turmeric", "Fennel", "Black Pepper"],
-    quickFacts: { origin: "Jaintia Hills, Meghalaya", brewTemp: "98°C", steepTime: "5 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 339, stock: 18 },
-      { label: "250g", price: 729, stock: 7 },
-    ],
-    soldCount: 255,
-  },
-  {
-    name: "Darjeeling Silver Needle",
-    slug: "darjeeling-silver-needle",
-    description: "Ultra-rare pure bud white tea with a champagne-light cup and silky sweetness.",
-    category: "tea",
-    teaType: "White",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Floral"],
-    tastingNotes: ["White Lily", "Lychee", "Raw Honey"],
-    quickFacts: { origin: "Darjeeling, West Bengal", altitude: "1,900m", brewTemp: "76°C", steepTime: "3 min", caffeine: "Low" },
-    variants: [
-      { label: "50g", price: 799, stock: 0 },
-      { label: "100g", price: 1499, stock: 0 },
-    ],
-    soldCount: 92,
-  },
-  {
-    name: "Adrak Elaichi Everyday Chai",
-    slug: "adrak-elaichi-everyday-chai",
-    description: "Crowd-favourite daily chai pairing fiery dry ginger with sweet green cardamom.",
-    category: "tea",
-    teaType: "Masala Chai",
-    drinkingPreference: ["With Milk"],
-    flavourProfile: ["Spiced", "Malty"],
-    tastingNotes: ["Dry Ginger", "Green Cardamom", "Malt"],
-    quickFacts: { origin: "Assam & Idukki", brewTemp: "100°C", steepTime: "4 min", caffeine: "Medium" },
-    variants: [
-      { label: "100g", price: 239, stock: 38 },
-      { label: "250g", price: 519, stock: 18 },
-    ],
-    soldCount: 475,
-  },
-  {
-    name: "Dooars Earl Grey Reserve",
-    slug: "dooars-earl-grey-reserve",
-    description: "Bold Himalayan foothills black tea scented with cold-pressed bergamot oil.",
-    category: "tea",
-    teaType: "Black",
-    drinkingPreference: ["Without Milk", "With Milk"],
-    flavourProfile: ["Floral", "Bold"],
-    tastingNotes: ["Bergamot", "Cornflower", "Malt"],
-    quickFacts: { origin: "Dooars, West Bengal", altitude: "450m", brewTemp: "95°C", steepTime: "3 min", caffeine: "High" },
-    variants: [
-      { label: "100g", price: 349, stock: 22 },
-      { label: "250g", price: 769, stock: 11 },
-    ],
-    soldCount: 285,
-  },
-  {
-    name: "Lemongrass Ginger Zing",
-    slug: "lemongrass-ginger-zing",
-    description: "Bright, citrusy herbal cup blending sun-dried lemongrass with fiery ginger.",
-    category: "tea",
-    teaType: "Herbal",
-    drinkingPreference: ["Without Milk"],
-    flavourProfile: ["Spiced", "Floral"],
-    tastingNotes: ["Lemongrass", "Zesty Ginger", "Lemon Verbena"],
-    quickFacts: { origin: "Kerala", brewTemp: "98°C", steepTime: "4 min", caffeine: "Low" },
-    variants: [
-      { label: "100g", price: 249, stock: 29 },
-      { label: "250g", price: 529, stock: 14 },
-    ],
-    soldCount: 245,
-  },
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const IMG = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "catalogImages.json"), "utf8")
+);
+
+const slugify = (name) =>
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const uniqueImages = (ids) => [...new Set(ids.map((id) => IMG[id]).filter(Boolean))];
+
+// Pick 2-3 distinct, visually appropriate Cloudinary photos per product
+function pickCoffeeImages(roastLevel, index) {
+  if (roastLevel === "Light") {
+    const primaries = ["coffee-light-pouch", "coffee-ivory-pouch", "coffee-detail-pourover"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "coffee-detail-light", "coffee-detail-pourover"]);
+  }
+  if (roastLevel === "Medium") {
+    const primaries = ["coffee-medium-pouch", "coffee-ivory-pouch", "coffee-detail-pourover"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "coffee-detail-light", "coffee-detail-espresso"]);
+  }
+  if (roastLevel === "Medium Dark") {
+    const primaries = ["coffee-meddark-moka", "coffee-detail-espresso", "coffee-medium-pouch"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "coffee-detail-dark", "coffee-detail-espresso"]);
+  }
+  // Dark
+  const primaries = ["coffee-dark-filter", "coffee-meddark-moka", "coffee-detail-dark"];
+  const p = primaries[index % primaries.length];
+  return uniqueImages([p, "coffee-detail-dark", "coffee-detail-espresso"]);
+}
+
+function pickTeaImages(teaType, index) {
+  if (teaType === "Masala Chai") {
+    const primaries = ["tea-masala-cup", "tea-masala-pouch", "tea-detail-spices"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "tea-detail-spices", "tea-masala-cup"]);
+  }
+  if (teaType === "Black") {
+    const primaries = ["tea-black-assam", "tea-black-pouch-assam", "tea-black-pouch-darjeeling"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "tea-detail-blackleaves", "tea-black-assam"]);
+  }
+  if (teaType === "Green") {
+    const primaries = ["tea-green-himalayan", "tea-green-ceylon"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "tea-detail-greenleaves", "tea-green-himalayan"]);
+  }
+  if (teaType === "Oolong") {
+    const primaries = ["tea-oolong-white", "tea-black-pouch-darjeeling"];
+    const p = primaries[index % primaries.length];
+    return uniqueImages([p, "tea-detail-blackleaves", "tea-oolong-white"]);
+  }
+  if (teaType === "White") {
+    return uniqueImages(["tea-oolong-white", "tea-detail-greenleaves"]);
+  }
+  // Herbal
+  const primaries = [
+    "tea-herbal-cup",
+    "tea-herbal-immunity",
+    "tea-herbal-linden",
+    "tea-herbal-apple",
+    "tea-herbal-mystic",
+    "tea-herbal-respiratory",
+  ];
+  const p = primaries[index % primaries.length];
+  const second = p === "tea-herbal-cup" ? "tea-detail-spices" : "tea-herbal-cup";
+  return uniqueImages([p, second, "tea-detail-greenleaves"]);
+}
+
+// ==================== 60 INDIAN COFFEES (15 per roast level) ====================
+const COFFEE_SPECS = [
+  // Light Roast (15)
+  ["Coorg Honey Sun-Dried", "Coorg, Karnataka", "1,150 m", ["Floral", "Nutty"], ["Wild Honey", "Jasmine", "Hazelnut"], 599, 310],
+  ["Araku Valley Organic", "Araku Valley, Andhra Pradesh", "1,100 m", ["Floral"], ["Orange Blossom", "Apricot", "Cane Sugar"], 649, 275],
+  ["Koraput Misty Valley", "Koraput, Odisha", "1,050 m", ["Floral", "Nutty"], ["Peach", "White Tea", "Almond"], 539, 190],
+  ["Ratnagiri Estate Natural", "Chikmagalur, Karnataka", "1,380 m", ["Floral", "Chocolatey"], ["Ripe Berry", "Cocoa Nib", "Hibiscus"], 679, 240],
+  ["Shevaroy Hills Washed", "Yercaud, Tamil Nadu", "1,420 m", ["Floral", "Nutty"], ["Bergamot", "Toasted Cashew", "Honey"], 569, 165],
+  ["Kalledevarapura Pulp Sun-Dried", "Chikmagalur, Karnataka", "1,320 m", ["Floral", "Chocolatey"], ["Red Plum", "Milk Chocolate", "Raisin"], 619, 220],
+  ["Salawara Estate Light", "Chikmagalur, Karnataka", "1,250 m", ["Floral"], ["Sweet Lime", "Chamomile", "Raw Cane"], 549, 140],
+  ["Harley Estate Honey Lot", "Sakleshpur, Karnataka", "1,180 m", ["Floral", "Nutty"], ["Nectarine", "Roasted Almond", "Caramel"], 629, 185],
+  ["Kodaikanal Cloud Forest", "Palani Hills, Tamil Nadu", "1,500 m", ["Floral"], ["Mandarin", "Lemongrass", "Honey"], 659, 155],
+  ["Wayanad Silver Oak Light", "Wayanad, Kerala", "1,020 m", ["Nutty", "Floral"], ["Green Apple", "Pecan", "Jaggery"], 519, 130],
+  ["Maredumilli Highland Lot", "Eastern Ghats, Andhra Pradesh", "1,080 m", ["Floral", "Nutty"], ["Tangerine", "Cashew", "Vanilla"], 579, 115],
+  ["Gudalur Estate Peaberry", "Nilgiris, Tamil Nadu", "1,290 m", ["Floral", "Chocolatey"], ["Blood Orange", "Cocoa", "Brown Sugar"], 639, 205],
+  ["Biligiri Morning Bloom", "BR Hills, Karnataka", "1,400 m", ["Floral"], ["Jasmine", "Golden Raisin", "Pear"], 599, 175],
+  ["Sikkim Temi Light Roast", "Temi, Sikkim", "1,460 m", ["Floral", "Nutty"], ["Apricot", "Hazelnut", "Wildflower"], 689, 95],
+  ["Anamalai Mist Arabica", "Valparai, Tamil Nadu", "1,360 m", ["Floral", "Chocolatey"], ["Sweet Citrus", "Milk Cocoa", "Toffee"], 589, 145],
+
+  // Medium Roast (15)
+  ["Attikan Estate", "Chikmagalur, Karnataka", "1,200 m", ["Chocolatey", "Nutty"], ["Milk Cocoa", "Roasted Almond", "Caramel"], 499, 540],
+  ["Biligiri Rangan Hills", "BR Hills, Karnataka", "1,350 m", ["Nutty", "Chocolatey"], ["Roasted Hazelnut", "Butterscotch", "Cocoa"], 569, 320],
+  ["Chikmagalur Heritage Medium", "Chikmagalur, Karnataka", "1,240 m", ["Chocolatey", "Nutty"], ["Dark Cocoa", "Peanut Brittle", "Jaggery"], 479, 290],
+  ["Silver Oak Cafe Blend", "Coorg & Chikmagalur", "1,220 m", ["Chocolatey", "Nutty"], ["Praline", "Toasted Almond", "Sweet Cream"], 489, 360],
+  ["Riverdale Estate N72", "Shevaroy Hills, Tamil Nadu", "1,380 m", ["Chocolatey", "Floral"], ["Fig", "Cocoa Powder", "Brown Spice"], 619, 210],
+  ["Kerehaklu Estate Medium", "Chikmagalur, Karnataka", "1,300 m", ["Nutty", "Chocolatey"], ["Macadamia", "Caramel", "Baked Apple"], 559, 195],
+  ["Thogarihunkal Estate", "Chikmagalur, Karnataka", "1,260 m", ["Chocolatey", "Nutty"], ["Fudge", "Roasted Walnut", "Toffee"], 529, 230],
+  ["Balmaadi Wild Forest", "Nilgiris, Tamil Nadu", "1,450 m", ["Floral", "Nutty"], ["Nutmeg", "Sweet Almond", "Honey"], 639, 170],
+  ["Bettadamalali Classic", "Chikmagalur, Karnataka", "1,280 m", ["Chocolatey", "Nutty"], ["Cocoa", "Pecan", "Demerara Sugar"], 519, 160],
+  ["Chikmagalur Decaf Nightcap", "Chikmagalur, Karnataka", "1,200 m", ["Chocolatey", "Nutty"], ["Malt", "Almond", "Soft Cocoa"], 629, 150],
+  ["Pollibetta Shade Arabica", "Kodagu, Karnataka", "1,080 m", ["Nutty", "Chocolatey"], ["Cashew Butter", "Milk Chocolate", "Date"], 499, 180],
+  ["Mudigere Valley Reserve", "Mudigere, Karnataka", "1,190 m", ["Chocolatey", "Nutty"], ["Nougat", "Hazelnut", "Brown Sugar"], 539, 145],
+  ["Kalpetta Monsoon Medium", "Wayanad, Kerala", "1,050 m", ["Nutty", "Bold"], ["Toasted Grain", "Walnut", "Molasses"], 489, 135],
+  ["Coonoor Ridge Medium", "Nilgiris, Tamil Nadu", "1,480 m", ["Chocolatey", "Floral"], ["Sweet Orange", "Cocoa", "Caramel"], 579, 125],
+  ["Somwarpet Morning Cup", "Coorg, Karnataka", "1,120 m", ["Nutty", "Chocolatey"], ["Toasted Almond", "Honey", "Cocoa"], 469, 215],
+
+  // Medium Dark Roast (15)
+  ["Malabar Monsooned Reserve", "Chikmagalur, Karnataka", "1,200 m", ["Chocolatey", "Nutty"], ["Dark Cocoa", "Toasted Hazelnut", "Clove"], 499, 580],
+  ["Baba Budangiri Reserve", "Chikmagalur, Karnataka", "1,350 m", ["Chocolatey", "Bold"], ["Dark Chocolate", "Walnut", "Molasses"], 549, 430],
+  ["Vienna Velvet Roast", "Coorg & Chikmagalur", "1,250 m", ["Chocolatey", "Bold"], ["Bittersweet Cocoa", "Burnt Caramel", "Oak"], 499, 340],
+  ["Dhak House Blend", "Chikmagalur, Karnataka", "1,220 m", ["Bold", "Chocolatey"], ["Dark Fudge", "Roasted Chestnut", "Spice"], 469, 315],
+  ["Coorg Estate Peaberry Dark", "Virajpet, Karnataka", "1,100 m", ["Bold", "Nutty"], ["Espresso Crema", "Almond Skin", "Jaggery"], 529, 245],
+  ["Koppa Highland Espresso", "Koppa, Karnataka", "1,160 m", ["Chocolatey", "Bold"], ["70% Dark Chocolate", "Toasted Nut", "Clove"], 519, 205],
+  ["Kushalnagar Roaster Cut", "Kodagu, Karnataka", "1,090 m", ["Bold", "Chocolatey"], ["Cocoa Nib", "Caramelized Sugar", "Walnut"], 489, 190],
+  ["Sirumalai Shade Reserve", "Dindigul, Tamil Nadu", "1,300 m", ["Chocolatey", "Nutty"], ["Dark Toffee", "Roasted Pecan", "Cardamom"], 559, 165],
+  ["Sakleshpur Ember Roast", "Sakleshpur, Karnataka", "1,150 m", ["Bold", "Chocolatey"], ["Smoked Cocoa", "Treacle", "Hazelnut"], 509, 175],
+  ["Wayanad Espresso Crema", "Mananthavady, Kerala", "1,000 m", ["Bold", "Nutty"], ["Bittersweet Chocolate", "Roasted Peanut", "Malt"], 479, 155],
+  ["Kotagiri Velvet Blend", "Nilgiris, Tamil Nadu", "1,520 m", ["Chocolatey", "Bold"], ["Dark Truffle", "Black Cherry", "Cocoa"], 589, 140],
+  ["Seethargundu Estate Lot", "Nelliyampathy, Kerala", "1,270 m", ["Bold", "Nutty"], ["Roasted Chestnut", "Dark Caramel", "Spice"], 549, 120],
+  ["Balur Estate Reserve", "Chikmagalur, Karnataka", "1,340 m", ["Chocolatey", "Bold"], ["Cacao", "Brown Butter", "Black Pepper"], 569, 160],
+  ["Palani Foothills Roast", "Palani Hills, Tamil Nadu", "1,380 m", ["Chocolatey", "Nutty"], ["Mocha", "Almond", "Toasted Oak"], 539, 130],
+  ["Balehonnur House Espresso", "Chikmagalur, Karnataka", "1,180 m", ["Bold", "Chocolatey"], ["Dark Cocoa", "Molasses", "Hazelnut"], 479, 225],
+
+  // Dark Roast (15)
+  ["Kadak South Filter Blend", "Coorg & Chikmagalur", "1,100 m", ["Bold", "Nutty"], ["Chicory-Free Bold", "Dark Caramel", "Toasted Nut"], 349, 610],
+  ["Monsoon Malabar AA", "Malabar Coast, Kerala", "900 m", ["Bold", "Chocolatey"], ["Baker's Chocolate", "Toasted Oak", "Warm Spice"], 499, 495],
+  ["Dakshina Bold Moka", "Hassan, Karnataka", "1,140 m", ["Bold", "Chocolatey"], ["Dark Roast Cocoa", "Smoked Almond", "Molasses"], 469, 310],
+  ["Midnight French Roast", "Kodagu, Karnataka", "1,120 m", ["Bold"], ["Bittersweet Espresso", "Charred Caramel", "Cacao"], 429, 345],
+  ["Nilgiri Peak Espresso", "Nilgiris, Tamil Nadu", "1,500 m", ["Bold", "Chocolatey"], ["85% Dark Chocolate", "Clove", "Toasted Hazelnut"], 479, 260],
+  ["Mysore Nuggets Extra Bold", "Chikmagalur, Karnataka", "1,250 m", ["Bold", "Chocolatey"], ["Rich Cocoa", "Black Treacle", "Warm Spice"], 549, 285],
+  ["Mylapore Morning Filter", "Coorg, Karnataka", "1,080 m", ["Bold", "Nutty"], ["Deep Caramel", "Roasted Walnut", "Thick Crema"], 369, 390],
+  ["Madras Brass Decoction", "Chikmagalur & Coorg", "1,120 m", ["Bold", "Chocolatey"], ["Jaggery", "Dark Cocoa", "Toasted Nut"], 379, 330],
+  ["Kumbakonam Strong Roast", "Yercaud & Coorg", "1,150 m", ["Bold", "Nutty"], ["Molasses", "Roasted Chicory-Style Body", "Cocoa"], 359, 270],
+  ["Coorg Robusta Royale", "Kodagu, Karnataka", "950 m", ["Bold"], ["Heavy Crema", "Dark Cocoa", "Toasted Grain"], 399, 215],
+  ["Wayanad Bold Robusta", "Wayanad, Kerala", "920 m", ["Bold", "Nutty"], ["Dark Chocolate", "Earth", "Roasted Peanut"], 389, 185],
+  ["Italian Barista Dark", "Chikmagalur, Karnataka", "1,220 m", ["Bold", "Chocolatey"], ["Espresso", "Bitter Chocolate", "Smoky Oak"], 459, 235],
+  ["Malnad Intense Roast", "Mudigere, Karnataka", "1,170 m", ["Bold", "Chocolatey"], ["Cacao Nib", "Burnt Sugar", "Clove"], 449, 165],
+  ["Hassan Heavy Decoction", "Hassan, Karnataka", "1,080 m", ["Bold"], ["Thick Syrupy Body", "Dark Cocoa", "Walnut"], 419, 150],
+  ["Ghat Charcoal Reserve", "Western Ghats, Karnataka", "1,200 m", ["Bold", "Chocolatey"], ["Smoky Espresso", "Dark Chocolate", "Molasses"], 489, 125],
 ];
+
+// ==================== 60 INDIAN TEAS & CHAIS ====================
+const TEA_SPECS = [
+  // Masala Chai (12)
+  ["Kadak Masala Chai", "Assam", "Masala Chai", ["Spiced", "Bold"], ["With Milk"], ["Crushed Ginger", "Green Cardamom", "Clove"], 249, 620],
+  ["Bombay Cutting Chai", "Assam", "Masala Chai", ["Bold", "Spiced"], ["With Milk"], ["Strong CTC Malt", "Ginger", "Black Pepper"], 229, 550],
+  ["Adrak Elaichi Everyday Chai", "Assam & Idukki", "Masala Chai", ["Spiced", "Malty"], ["With Milk"], ["Fresh Ginger", "Cardamom", "Assam Malt"], 239, 460],
+  ["Royal Rose Elaichi Chai", "Assam & Kannauj", "Masala Chai", ["Spiced", "Floral"], ["With Milk"], ["Damask Rose", "Cardamom", "Sweet Malt"], 299, 310],
+  ["Old Delhi Tapri Chai", "Upper Assam", "Masala Chai", ["Bold", "Spiced"], ["With Milk"], ["Cinnamon", "Clove", "Brisk Assam"], 249, 340],
+  ["Jaipur Kesar Masala Chai", "Assam & Kashmir", "Masala Chai", ["Spiced", "Floral"], ["With Milk"], ["Saffron", "Green Cardamom", "Nutmeg"], 379, 260],
+  ["Kolkata Kulhad Chai", "Assam & Dooars", "Masala Chai", ["Malty", "Spiced"], ["With Milk"], ["Cardamom", "Ginger", "Earthy Malt"], 259, 290],
+  ["Malabar Pepper Chai", "Wayanad & Assam", "Masala Chai", ["Spiced", "Bold"], ["With Milk"], ["Tellicherry Pepper", "Cinnamon", "Clove"], 279, 215],
+  ["Pahadi Ginger Fennel Chai", "Kangra & Assam", "Masala Chai", ["Spiced", "Malty"], ["With Milk"], ["Dry Ginger", "Sweet Fennel", "Cardamom"], 269, 195],
+  ["Banarasi Paan Masala Chai", "Assam", "Masala Chai", ["Spiced", "Floral"], ["With Milk"], ["Fennel", "Rose Petal", "Cardamom"], 309, 175],
+  ["Jaggery Spiced Kadak Chai", "Jorhat, Assam", "Masala Chai", ["Malty", "Spiced"], ["With Milk"], ["Cinnamon Bark", "Star Anise", "Rich Malt"], 269, 225],
+  ["Winter Nutmeg Clove Chai", "Upper Assam", "Masala Chai", ["Spiced", "Bold"], ["With Milk"], ["Nutmeg", "Clove", "Cinnamon"], 289, 185],
+
+  // Black Tea (12)
+  ["Assam Gold CTC Breakfast", "Jorhat, Assam", "Black", ["Bold", "Malty"], ["With Milk", "Without Milk"], ["Rich Malt", "Honey", "Brisk Finish"], 249, 510],
+  ["Dooars Earl Grey Reserve", "Dooars, West Bengal", "Black", ["Floral", "Bold"], ["Without Milk", "With Milk"], ["Bergamot Peel", "Black Tea", "Citrus"], 349, 330],
+  ["Upper Assam Second Flush", "Dibrugarh, Assam", "Black", ["Malty", "Bold"], ["With Milk", "Without Milk"], ["Golden Tips", "Caramel Malt", "Raisin"], 329, 375],
+  ["Darjeeling First Flush Classic", "Kurseong, Darjeeling", "Black", ["Floral"], ["Without Milk"], ["Muscatel", "Spring Blossom", "Apricot"], 549, 295],
+  ["Darjeeling Second Flush Muscatel", "Mirik, Darjeeling", "Black", ["Floral", "Malty"], ["Without Milk"], ["Ripe Muscat Grape", "Honey", "Stone Fruit"], 579, 265],
+  ["Nilgiri Frost Black Tea", "Coonoor, Tamil Nadu", "Black", ["Floral", "Bold"], ["Without Milk"], ["Orchid", "Sweet Citrus", "Crisp Finish"], 389, 210],
+  ["Munnar Highland Orthodox", "Munnar, Kerala", "Black", ["Malty", "Bold"], ["Without Milk", "With Milk"], ["Toasted Malt", "Dry Apricot", "Cocoa"], 339, 230],
+  ["Tinsukia Whole-Leaf Assam", "Tinsukia, Assam", "Black", ["Malty", "Bold"], ["With Milk", "Without Milk"], ["Molasses", "Date", "Full Body"], 359, 245],
+  ["Sikkim Temi Orthodox Black", "Temi, Sikkim", "Black", ["Floral", "Malty"], ["Without Milk"], ["Wildflower", "Sweet Wood", "Peach"], 449, 175],
+  ["Kalimpong Roasted Black", "Kalimpong, West Bengal", "Black", ["Malty", "Bold"], ["Without Milk", "With Milk"], ["Toasted Hazelnut", "Caramel", "Amber Liquor"], 399, 190],
+  ["Kangra Valley Black Reserve", "Palampur, Himachal Pradesh", "Black", ["Floral", "Malty"], ["Without Milk"], ["Sweet Spice", "Apricot", "Crisp Finish"], 419, 155],
+  ["Idukki Strong Morning CTC", "Idukki, Kerala", "Black", ["Bold", "Malty"], ["With Milk"], ["Brisk Body", "Malt", "Warm Tannin"], 219, 285],
+
+  // Green Tea (12)
+  ["Kashmiri Kahwa Saffron", "Kashmir & Kangra", "Green", ["Spiced", "Floral"], ["Without Milk"], ["Saffron Strand", "Cardamom", "Almond"], 499, 440],
+  ["Kangra Himalayan Green", "Kangra Valley, Himachal", "Green", ["Floral"], ["Without Milk"], ["Sweet Grass", "Green Almond", "Crisp"], 329, 290],
+  ["Darjeeling Spring Green Leaf", "Darjeeling, West Bengal", "Green", ["Floral"], ["Without Milk"], ["Fresh Bamboo", "Citrus Zest", "Clean Finish"], 369, 255],
+  ["Nilgiri Mint Green Tea", "Ooty, Tamil Nadu", "Green", ["Floral", "Spiced"], ["Without Milk"], ["Garden Mint", "Lemongrass", "Sweet Leaf"], 319, 270],
+  ["Assam Whole-Leaf Green", "Dibrugarh, Assam", "Green", ["Malty", "Floral"], ["Without Milk"], ["Toasted Chestnut", "Vegetal Sweet", "Smooth"], 299, 185],
+  ["Jasmine Pearl Green Tea", "Darjeeling & Madurai", "Green", ["Floral"], ["Without Milk"], ["Night Jasmine", "Honeydew", "Silky"], 449, 240],
+  ["Lemon Ginger Green Infusion", "Kangra & Kerala", "Green", ["Spiced", "Floral"], ["Without Milk"], ["Lemon Peel", "Zesty Ginger", "Crisp Green"], 339, 215],
+  ["Himalayan Tulsi Green", "Uttarakhand & Kangra", "Green", ["Spiced", "Floral"], ["Without Milk"], ["Holy Basil", "Fresh Leaf", "Gentle Spice"], 319, 260],
+  ["Munnar Dewdrop Green", "Munnar, Kerala", "Green", ["Floral"], ["Without Milk"], ["Spring Meadow", "Sweet Pea", "Light"], 349, 150],
+  ["Meghalaya Cloud Green", "East Khasi Hills, Meghalaya", "Green", ["Floral", "Malty"], ["Without Milk"], ["Wild Orchid", "Steamed Greens", "Clean"], 389, 130],
+  ["Cinnamon Cardamom Green", "Kangra & Idukki", "Green", ["Spiced"], ["Without Milk"], ["Sweet Cinnamon", "Cardamom", "Fresh Leaf"], 349, 170],
+  ["Arunachal Mist Green", "Siang, Arunachal Pradesh", "Green", ["Floral"], ["Without Milk"], ["White Peach", "Fresh Dew", "Mineral"], 409, 140],
+
+  // Oolong Tea (8)
+  ["Arunachal Roasted Oolong", "Siang, Arunachal Pradesh", "Oolong", ["Malty", "Floral"], ["Without Milk"], ["Roasted Peach", "Honey", "Toasted Grain"], 589, 210],
+  ["Darjeeling Autumnal Oolong", "Kurseong, Darjeeling", "Oolong", ["Floral", "Malty"], ["Without Milk"], ["Ripe Apricot", "Orchid", "Caramel"], 619, 185],
+  ["Nilgiri Bamboo Oolong", "Coonoor, Tamil Nadu", "Oolong", ["Floral"], ["Without Milk"], ["Sweet Bamboo", "Nectarine", "Butter"], 549, 165],
+  ["Kangra Amber Oolong", "Palampur, Himachal Pradesh", "Oolong", ["Malty", "Floral"], ["Without Milk"], ["Baked Pear", "Wild Honey", "Nut"], 569, 145],
+  ["Sikkim Highland Oolong", "Temi, Sikkim", "Oolong", ["Floral", "Malty"], ["Without Milk"], ["Magnolia", "Stone Fruit", "Silky"], 629, 135],
+  ["Assam Honey-Tipped Oolong", "Upper Assam", "Oolong", ["Malty", "Bold"], ["Without Milk"], ["Dark Honey", "Toasted Almond", "Malt"], 529, 150],
+  ["Mirik Rolled Jade Oolong", "Mirik, Darjeeling", "Oolong", ["Floral"], ["Without Milk"], ["Gardenia", "Sweet Cream", "Crisp"], 649, 125],
+  ["Munnar Mist Oolong", "Munnar, Kerala", "Oolong", ["Floral", "Malty"], ["Without Milk"], ["Dried Fig", "Wildflower", "Warm"], 539, 115],
+
+  // White Tea (6)
+  ["Darjeeling Silver Needle", "Darjeeling, West Bengal", "White", ["Floral"], ["Without Milk"], ["White Melon", "Honeysuckle", "Delicate"], 799, 230],
+  ["Nilgiri Silver Tips", "Kotagiri, Tamil Nadu", "White", ["Floral"], ["Without Milk"], ["White Peach", "Dewy Petal", "Sweet"], 749, 175],
+  ["Kangra White Peony", "Kangra Valley, Himachal", "White", ["Floral"], ["Without Milk"], ["Pear Blossom", "Hay", "Silky"], 689, 150],
+  ["Assam Golden Needle White", "Dibrugarh, Assam", "White", ["Floral", "Malty"], ["Without Milk"], ["Acacia Honey", "Apricot", "Soft Malt"], 729, 140],
+  ["Sikkim Snow Bud White", "Temi, Sikkim", "White", ["Floral"], ["Without Milk"], ["Spring Mist", "White Grape", "Clean"], 769, 120],
+  ["Arunachal Wild Silver Tip", "Siang, Arunachal Pradesh", "White", ["Floral"], ["Without Milk"], ["Orchid", "Sweet Bamboo", "Light"], 789, 110],
+
+  // Herbal Infusions (10)
+  ["Tulsi Ginger Immunity", "Uttarakhand", "Herbal", ["Spiced", "Floral"], ["Without Milk"], ["Rama Tulsi", "Dry Ginger", "Peppercorn"], 279, 365],
+  ["Turmeric Ashwagandha Golden", "Jaintia Hills, Meghalaya", "Herbal", ["Spiced"], ["Without Milk", "With Milk"], ["Lakadong Turmeric", "Ashwagandha", "Cinnamon"], 339, 320],
+  ["Himalayan Chamomile Calm", "Himachal Pradesh", "Herbal", ["Floral"], ["Without Milk"], ["Whole Chamomile", "Apple", "Honey"], 349, 295],
+  ["Spiced Apple Ginger Tisane", "Shimla & Kerala", "Herbal", ["Spiced", "Floral"], ["Without Milk"], ["Dried Apple", "Ginger", "Cinnamon"], 369, 240],
+  ["Linden Blossom Night Tea", "Kashmir Valley", "Herbal", ["Floral"], ["Without Milk"], ["Linden Flower", "Sweet Lime", "Soft Herb"], 399, 195],
+  ["Hibiscus Rosehip Cooler", "Coorg & Nilgiris", "Herbal", ["Floral", "Spiced"], ["Without Milk"], ["Tart Hibiscus", "Rosehip", "Orange Peel"], 319, 225],
+  ["Lemongrass Mint Refresher", "Wayanad, Kerala", "Herbal", ["Floral"], ["Without Milk"], ["Fresh Lemongrass", "Spearmint", "Citrus"], 289, 260],
+  ["Mulethi Fennel Digestif", "Rajasthan & Gujarat", "Herbal", ["Spiced"], ["Without Milk"], ["Licorice Root", "Roasted Fennel", "Cardamom"], 299, 205],
+  ["Forest Eucalyptus Breathe", "Nilgiris, Tamil Nadu", "Herbal", ["Spiced", "Floral"], ["Without Milk"], ["Eucalyptus", "Peppermint", "Thyme"], 359, 180],
+  ["Cinnamon Clove Evening Spice", "Idukki, Kerala", "Herbal", ["Spiced"], ["Without Milk"], ["Ceylon Cinnamon", "Clove", "Star Anise"], 309, 165],
+];
+
+const COFFEE_BREWS = {
+  Light: { temp: "90°C", steep: "3 min", pref: ["Without Milk"], caffeine: "Medium" },
+  Medium: { temp: "92°C", steep: "4 min", pref: ["With Milk", "Without Milk"], caffeine: "High" },
+  "Medium Dark": { temp: "93°C", steep: "4 min", pref: ["With Milk", "Without Milk"], caffeine: "High" },
+  Dark: { temp: "94°C", steep: "4 min", pref: ["With Milk", "Without Milk"], caffeine: "High" },
+};
+
+const TEA_BREWS = {
+  "Masala Chai": { temp: "100°C", steep: "4 min", caffeine: "Medium", altitude: "150 m" },
+  Black: { temp: "95°C", steep: "3–4 min", caffeine: "High", altitude: "1,100 m" },
+  Green: { temp: "80°C", steep: "2–3 min", caffeine: "Low", altitude: "1,400 m" },
+  Oolong: { temp: "88°C", steep: "3 min", caffeine: "Medium", altitude: "1,500 m" },
+  White: { temp: "78°C", steep: "3 min", caffeine: "Low", altitude: "1,650 m" },
+  Herbal: { temp: "96°C", steep: "5 min", caffeine: "Low", altitude: "1,200 m" },
+};
+
+function coffeeRoastByIndex(i) {
+  if (i < 15) return "Light";
+  if (i < 30) return "Medium";
+  if (i < 45) return "Medium Dark";
+  return "Dark";
+}
+
+function buildStockPair(globalIdx) {
+  // 6 completely sold-out products across the 120-item catalog
+  if ([3, 27, 48, 74, 96, 108].includes(globalIdx)) return [0, 0];
+  // 6 partially sold-out products (second pack out of stock)
+  if ([10, 34, 52, 60, 82, 114].includes(globalIdx)) return [14, 0];
+  // 8 low-stock products (triggers "Only X left" notice)
+  if ([1, 18, 39, 55, 65, 79, 91, 104].includes(globalIdx)) return [3, 2];
+  return [16 + (globalIdx % 18), 8 + (globalIdx % 10)];
+}
+
+const coffeeProducts = COFFEE_SPECS.map(
+  ([name, origin, altitude, flavourProfile, tastingNotes, base250, soldCount], i) => {
+    const roastLevel = coffeeRoastByIndex(i);
+    const meta = COFFEE_BREWS[roastLevel];
+    const [stockA, stockB] = buildStockPair(i);
+    const price500 = Math.round((base250 * 1.82) / 10) * 10 - 1;
+    const isDecaf = /decaf/i.test(name);
+
+    return {
+      name,
+      slug: slugify(name),
+      description: `${roastLevel} roast single-estate Indian coffee from ${origin}, highlighting ${tastingNotes.join(", ").toLowerCase()} with a clean, balanced finish.`,
+      images: pickCoffeeImages(roastLevel, i),
+      category: "coffee",
+      roastLevel,
+      drinkingPreference: meta.pref,
+      flavourProfile,
+      tastingNotes,
+      quickFacts: {
+        origin,
+        altitude,
+        brewTemp: meta.temp,
+        steepTime: meta.steep,
+        caffeine: isDecaf ? "Low" : meta.caffeine,
+      },
+      variants: [
+        { label: "250g", price: base250, stock: stockA },
+        { label: "500g", price: price500, stock: stockB },
+      ],
+      soldCount,
+    };
+  }
+);
+
+const teaProducts = TEA_SPECS.map(
+  ([name, origin, teaType, flavourProfile, drinkingPreference, tastingNotes, baseSmall, soldCount], i) => {
+    const meta = TEA_BREWS[teaType];
+    const [stockA, stockB] = buildStockPair(60 + i);
+    const isDelicate = teaType === "White" || teaType === "Oolong";
+    const smallLabel = isDelicate ? "50g" : "100g";
+    const largeLabel = isDelicate ? "100g" : "250g";
+    const largePrice = Math.round((baseSmall * (isDelicate ? 1.85 : 2.15)) / 10) * 10 - 1;
+
+    return {
+      name,
+      slug: slugify(name),
+      description: `Small-lot ${teaType.toLowerCase()} sourced from ${origin}, offering ${tastingNotes.join(", ").toLowerCase()} in every freshly steeped cup.`,
+      images: pickTeaImages(teaType, i),
+      category: "tea",
+      teaType,
+      drinkingPreference,
+      flavourProfile,
+      tastingNotes,
+      quickFacts: {
+        origin,
+        altitude: meta.altitude,
+        brewTemp: meta.temp,
+        steepTime: meta.steep,
+        caffeine: meta.caffeine,
+      },
+      variants: [
+        { label: smallLabel, price: baseSmall, stock: stockA },
+        { label: largeLabel, price: largePrice, stock: stockB },
+      ],
+      soldCount,
+    };
+  }
+);
+
+const products = [...coffeeProducts, ...teaProducts];
 
 export default products;
