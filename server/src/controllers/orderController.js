@@ -90,6 +90,49 @@ const clearUserCart = async (userId) => {
   }
 };
 
+// Atomically flip an order to Paid once, deduct stock, save stockDeducted flags, and clear cart.
+// Shared by browser verification (/verify) and Razorpay's webhook (/webhook).
+const markOrderAsPaid = async ({
+  orderId,
+  razorpayPaymentId,
+  razorpaySignature,
+}) => {
+  const updateFields = {
+    paymentStatus: "Paid",
+    status: "Processing",
+    paidAt: new Date(),
+  };
+  if (razorpayPaymentId) {
+    updateFields["paymentInfo.razorpayPaymentId"] = razorpayPaymentId;
+  }
+  if (razorpaySignature) {
+    updateFields["paymentInfo.razorpaySignature"] = razorpaySignature;
+  }
+
+  // Only flip to Paid if it isn't already Paid (stops browser + webhook from lowering stock twice)
+  const paidOrder = await Order.findOneAndUpdate(
+    { _id: orderId, paymentStatus: { $ne: "Paid" } },
+    { $set: updateFields },
+    { returnDocument: "after" }
+  ).select("-paymentInfo.razorpaySignature");
+
+  if (!paidOrder) {
+    const latestOrder = await Order.findById(orderId).select(
+      "-paymentInfo.razorpaySignature"
+    );
+    return { alreadyPaid: true, order: latestOrder };
+  }
+
+  await deductInventoryBestEffort(paidOrder.items);
+  await Order.updateOne(
+    { _id: paidOrder._id },
+    { $set: { items: paidOrder.items } }
+  );
+  await clearUserCart(paidOrder.user);
+
+  return { alreadyPaid: false, order: paidOrder };
+};
+
 // POST /api/orders
 export const createOrder = async (req, res) => {
   try {
@@ -277,41 +320,114 @@ export const verifyPayment = async (req, res) => {
       return res.status(200).json({ message: "Payment already verified", order });
     }
 
-    // only flip to Paid if it isn't already Paid (stops double clicks from lowering stock twice)
-    const paidOrder = await Order.findOneAndUpdate(
-      { _id: order._id, paymentStatus: { $ne: "Paid" } },
-      {
-        $set: {
-          paymentStatus: "Paid",
-          status: "Processing",
-          paidAt: new Date(),
-          "paymentInfo.razorpayPaymentId": razorpay_payment_id,
-          "paymentInfo.razorpaySignature": razorpay_signature,
-        },
-      },
-      { returnDocument: "after" }
-    ).select("-paymentInfo.razorpaySignature");
+    const result = await markOrderAsPaid({
+      orderId: order._id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+    });
 
-    if (!paidOrder) {
-      const latestOrder = await Order.findById(order._id).select(
-        "-paymentInfo.razorpaySignature"
-      );
-      return res
-        .status(200)
-        .json({ message: "Payment already verified", order: latestOrder });
-    }
-
-    await deductInventoryBestEffort(paidOrder.items);
-    await Order.updateOne(
-      { _id: paidOrder._id },
-      { $set: { items: paidOrder.items } }
-    );
-    await clearUserCart(req.user._id);
-
-    res.status(200).json({ message: "Payment verified", order: paidOrder });
+    res.status(200).json({
+      message: result.alreadyPaid ? "Payment already verified" : "Payment verified",
+      order: result.order,
+    });
   } catch (error) {
     console.error("Error verifying payment:", error);
     res.status(500).json({ message: "Failed to verify payment" });
+  }
+};
+
+// POST /api/orders/webhook (called directly by Razorpay servers, raw JSON body required)
+export const handleRazorpayWebhook = async (req, res) => {
+  try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+    if (!webhookSecret) {
+      return res
+        .status(503)
+        .json({ message: "Razorpay webhook is not configured" });
+    }
+
+    const signature = req.get("x-razorpay-signature");
+    if (!signature || !Buffer.isBuffer(req.body)) {
+      return res.status(400).json({ message: "Invalid webhook request" });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", webhookSecret)
+      .update(req.body)
+      .digest("hex");
+
+    const expectedBuffer = Buffer.from(expectedSignature, "utf8");
+    const receivedBuffer = Buffer.from(signature, "utf8");
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(400).json({ message: "Invalid webhook signature" });
+    }
+
+    let event;
+    try {
+      event = JSON.parse(req.body.toString("utf8"));
+    } catch {
+      return res.status(400).json({ message: "Invalid JSON payload" });
+    }
+
+    const eventName = event?.event;
+
+    if (eventName === "payment.captured" || eventName === "order.paid") {
+      const paymentEntity = event?.payload?.payment?.entity;
+      const razorpayOrderId =
+        paymentEntity?.order_id || event?.payload?.order?.entity?.id;
+      const razorpayPaymentId = paymentEntity?.id;
+
+      if (!razorpayOrderId) {
+        return res.status(200).json({ received: true });
+      }
+
+      const order = await Order.findOne({
+        "paymentInfo.razorpayOrderId": razorpayOrderId,
+      });
+      if (!order) {
+        return res.status(200).json({ received: true });
+      }
+
+      if (
+        typeof paymentEntity?.amount === "number" &&
+        paymentEntity.amount !== Math.round(order.totalAmount * 100)
+      ) {
+        console.warn(
+          `Webhook amount mismatch for order ${order._id}: got ${paymentEntity.amount}, expected ${Math.round(order.totalAmount * 100)}`
+        );
+        return res.status(200).json({ received: true });
+      }
+
+      await markOrderAsPaid({
+        orderId: order._id,
+        razorpayPaymentId,
+      });
+      return res.status(200).json({ received: true });
+    }
+
+    if (eventName === "payment.failed") {
+      const razorpayOrderId = event?.payload?.payment?.entity?.order_id;
+      if (razorpayOrderId) {
+        // Only mark Pending orders as Failed so a late failure never overwrites a Paid retry
+        await Order.updateOne(
+          {
+            "paymentInfo.razorpayOrderId": razorpayOrderId,
+            paymentStatus: "Pending",
+          },
+          { $set: { paymentStatus: "Failed" } }
+        );
+      }
+      return res.status(200).json({ received: true });
+    }
+
+    return res.status(200).json({ received: true });
+  } catch (error) {
+    console.error("Error handling Razorpay webhook:", error);
+    return res.status(500).json({ message: "Failed to process webhook" });
   }
 };
 

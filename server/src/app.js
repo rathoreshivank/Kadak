@@ -5,6 +5,7 @@ import authRoutes from "./routes/authRoute.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import { handleRazorpayWebhook } from "./controllers/orderController.js";
 
 const app = express();
 
@@ -34,6 +35,13 @@ app.use(
     },
   })
 );
+// Razorpay webhook needs exact raw bytes for signature checks (must run before express.json)
+app.post(
+  "/api/orders/webhook",
+  express.raw({ type: "application/json", limit: "1mb" }),
+  handleRazorpayWebhook
+);
+
 app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/auth", authRoutes);
