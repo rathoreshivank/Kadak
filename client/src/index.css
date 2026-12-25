@@ -16,36 +16,36 @@
   --color-bg: #ffffff;
   --color-bg-warm: #fffaf0;
   --color-bg-linen: #fff8ed;
-  --color-bg-subtle: #f9f9f9;
+  --color-bg-subtle: #f4f3ef;
   --color-surface: #ffffff;
 
   --color-ink: #111111;
   --color-ink-soft: #272727;
   --color-muted: #555555;
-  --color-border: #e8e8e1;
+  --color-border: #e5e3db;
 
   --color-mist: #d3edf4;
   --color-mist-deep: #90c1cf;
   --color-sold-out: #b83a2d;
 
   /* Typography */
-  --font-display: "Cormorant", Georgia, serif;
-  --font-sans: "Jost", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Lora", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Type scale */
-  --text-display-lg: 2.75rem;  /* 44px hero & major section titles */
-  --text-display: 2.25rem;     /* 36px page headings */
+  --text-display-lg: 2.625rem; /* 42px hero & major section titles */
+  --text-display: 2rem;        /* 32px page headings */
   --text-title: 1.25rem;       /* 20px subheadings */
   --text-body: 1rem;           /* 16px body copy */
-  --text-card: 0.875rem;       /* 14px product card titles */
-  --text-nav: 0.8125rem;       /* 13px uppercase nav & buttons */
+  --text-card: 0.9375rem;      /* 15px product card titles */
+  --text-nav: 0.8125rem;       /* 13px nav & buttons */
   --text-label: 0.75rem;       /* 12px micro labels & legal text */
 
   /* Letter spacing */
-  --tracking-display: 0em;
-  --tracking-body: 0.02em;
-  --tracking-caps: 0.16em;
-  --tracking-nav: 0.18em;
+  --tracking-display: -0.015em;
+  --tracking-body: 0em;
+  --tracking-caps: 0.1em;
+  --tracking-nav: 0.11em;
 
   /* Shape — strictly square, matching reference data-button_style="square" */
   --radius-none: 0px;
@@ -88,8 +88,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    line-height: 1.08;
+    font-weight: 600;
+    line-height: 1.14;
     letter-spacing: var(--tracking-display);
     color: var(--color-ink);
   }
@@ -121,8 +121,41 @@ main:has(> .account-page) {
  a, button { @apply transition-colors duration-150; }
 }
 @layer components {
- .caps { @apply font-sans text-label font-medium uppercase tracking-caps; }
- .action { @apply inline-flex items-center justify-center bg-mist px-6 py-3 text-nav font-medium uppercase tracking-caps hover:bg-mist-deep; }
+ /* Perforated postage-stamp frame: softens hero edges with an Indian-print feel */
+ .stamp {
+  --r: 5px;
+  padding: calc(var(--r) * 2.2);
+  -webkit-mask:
+   radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+   linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+   radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+   linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+ }
+ /* Scalloped bite along the bottom edge of banners and photos */
+ .scallop-bottom {
+  --s: 9px;
+  -webkit-mask: radial-gradient(var(--s) at 50% 100%, #0000 97%, #000) 50% / calc(2 * var(--s)) 100% repeat-x;
+  mask: radial-gradient(var(--s) at 50% 100%, #0000 97%, #000) 50% / calc(2 * var(--s)) 100% repeat-x;
+ }
+ /* Row of mist bumps that stitches the estate artwork into the footer */
+ .scallop-bumps {
+  --s: 12px;
+  background: radial-gradient(circle at 50% 100%, var(--color-mist) calc(var(--s) - 0.5px), transparent var(--s)) 50% 100% / calc(2 * var(--s)) var(--s) repeat-x;
+ }
+ /* Soft dotted print used as corner decoration */
+ .dots {
+  background-image: radial-gradient(var(--color-mist-deep) 1.6px, transparent 1.9px);
+  background-size: 14px 14px;
+ }
+ .no-scrollbar { scrollbar-width: none; }
+ .no-scrollbar::-webkit-scrollbar { display: none; }
+ .filter-scroll { scrollbar-width: thin; scrollbar-color: var(--color-mist-deep) var(--color-bg-subtle); }
+ .filter-scroll::-webkit-scrollbar { width: 4px; }
+ .filter-scroll::-webkit-scrollbar-track { background: var(--color-bg-subtle); }
+ .filter-scroll::-webkit-scrollbar-thumb { background: var(--color-mist-deep); }
+ .caps { @apply font-sans text-label font-semibold uppercase tracking-caps; }
+ .action { @apply inline-flex items-center justify-center bg-mist px-6 py-3 text-nav font-bold uppercase tracking-caps hover:bg-mist-deep; }
  .refreshing { @apply border-t border-mist-deep opacity-70; }
  .ledger { @apply w-full text-left text-sm; }
  .ledger th { @apply text-label font-medium uppercase tracking-caps text-muted; }

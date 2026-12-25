@@ -4,7 +4,6 @@ import { useAuth } from "../context/AuthContext.jsx";
 import Input from "./ui/Input.jsx";
 import Button from "./ui/Button.jsx";
 import ErrorMessage from "./ui/ErrorMessage.jsx";
-import Estate from "./layout/Estate.jsx";
 export default function AuthForm({ register }) {
   const auth = useAuth();
   const { state } = useLocation();
@@ -77,7 +76,6 @@ export default function AuthForm({ register }) {
           {register ? "Sign in instead" : "Create account"}
         </Link>
       </form>
-      <Estate />
     </section>
   );
 }
