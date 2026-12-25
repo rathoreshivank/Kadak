@@ -3,7 +3,8 @@
 export function optimizeImage(url, width = 600) {
   if (!url) return null;
   if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
-    return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
+    if (url.includes("/upload/f_auto,")) return url;
+    return url.replace("/upload/", `/upload/f_auto,q_auto,c_limit,w_${width}/`);
   }
   return url;
 }

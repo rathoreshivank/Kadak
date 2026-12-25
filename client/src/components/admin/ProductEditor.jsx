@@ -5,6 +5,7 @@ import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
 import ErrorMessage from "../ui/ErrorMessage.jsx";
 import Skeleton from "../ui/Skeleton.jsx";
+import ProductImagesField from "./ProductImagesField.jsx";
 
 function Checkboxes({ name, title, values, selected = [] }) {
   return (
@@ -35,6 +36,9 @@ const facts = {
 };
 function Fields({ product, options, save, pending }) {
   const [category, setCategory] = useState(product.category || "coffee");
+  const [images, setImages] = useState(() => product.images || []);
+  const [urlDraft, setUrlDraft] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [variants, setVariants] = useState(
     () => product.variants?.map((v) => ({ ...v, key: v._id })) || [{ key: "first" }],
   );
@@ -42,16 +46,19 @@ function Fields({ product, options, save, pending }) {
   const coffee = category === "coffee";
   function submit(e) {
     e.preventDefault();
+    if (uploading) return;
+    setMessage("");
     const data = new FormData(e.currentTarget);
     const read = (name) => data.get(name)?.trim();
     const quickFacts = Object.fromEntries(Object.keys(facts).map((k) => [k, read(k)]));
     if (read("caffeine")) quickFacts.caffeine = read("caffeine");
-    const images = read("images")
-      .split(/\n|,\s*(?=https?:\/\/)/i)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (images.some((src) => !/^https?:\/\//i.test(src) || !URL.canParse(src)))
-      return setMessage("Use complete HTTP or HTTPS image URLs.");
+    const finalImages = [...images];
+    const draft = urlDraft.trim();
+    if (draft) {
+      if (!/^https?:\/\//i.test(draft) || !URL.canParse(draft))
+        return setMessage("Use complete HTTP or HTTPS image URLs.");
+      if (!finalImages.includes(draft)) finalImages.push(draft);
+    }
     const rows = variants.map(({ _id, key }) => ({
       ...(_id ? { _id } : {}),
       label: read("label-" + key),
@@ -73,7 +80,7 @@ function Fields({ product, options, save, pending }) {
       name: read("name"),
       ...(slug ? { slug } : {}),
       description: read("description"),
-      images,
+      images: finalImages,
       category,
       roastLevel: coffee ? read("type") : null,
       teaType: coffee ? null : read("type"),
@@ -104,14 +111,15 @@ function Fields({ product, options, save, pending }) {
           <span className="caps block">Description</span>
           <textarea className="mt-2 w-full" name="description" defaultValue={product.description} />
         </label>
-        <label className="sm:col-span-2">
-          <span className="caps block">Image URLs (one per line or comma-separated)</span>
-          <textarea
-            className="mt-2 w-full"
-            name="images"
-            defaultValue={product.images?.join("\n")}
-          />
-        </label>
+        <ProductImagesField
+          images={images}
+          onChange={setImages}
+          urlDraft={urlDraft}
+          onUrlDraftChange={setUrlDraft}
+          uploading={uploading}
+          onUploadingChange={setUploading}
+          disabled={pending}
+        />
         <label>
           <span className="caps block">Category</span>
           <select
@@ -216,8 +224,8 @@ function Fields({ product, options, save, pending }) {
             listed.
           </p>
           {message && <ErrorMessage message={message} />}
-          <Button type="submit" disabled={pending}>
-            {pending ? "Saving…" : "Save product"}
+          <Button type="submit" disabled={pending || uploading}>
+            {uploading ? "Uploading images…" : pending ? "Saving…" : "Save product"}
           </Button>
         </div>
       </fieldset>
