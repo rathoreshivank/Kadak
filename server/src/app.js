@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import authRoutes from "./routes/authRoute.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
@@ -7,8 +8,33 @@ import orderRoutes from "./routes/orderRoutes.js";
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// Read the real client IP behind reverse proxies (Render, Railway, Nginx)
+app.set("trust proxy", 1);
+
+const DEFAULT_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
+const configuredOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+const allowedOrigins = new Set(
+  configuredOrigins.length > 0 ? configuredOrigins : DEFAULT_ORIGINS
+);
+
+app.use(helmet());
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow requests with no Origin header (curl, Postman, server-to-server webhooks, health checks)
+      if (!origin) return callback(null, true);
+      const normalized = origin.trim().replace(/\/+$/, "");
+      if (allowedOrigins.has(normalized)) return callback(null, true);
+      const err = new Error("Origin not allowed by CORS");
+      err.statusCode = 403;
+      return callback(err);
+    },
+  })
+);
+app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes)
@@ -33,6 +59,11 @@ app.use((err, _req, res, _next) => {
   // Malformed JSON sent in request body
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ message: "Invalid JSON in request body" });
+  }
+
+  // Request body exceeds express.json size limit
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request body is too large" });
   }
 
   const statusCode = err.statusCode || err.status || 500;
