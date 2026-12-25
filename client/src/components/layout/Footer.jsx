@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-bg py-section">
+    <footer className="mx-auto w-full max-w-page bg-mist">
       <div className="page-shell">
-        <div className="grid grid-cols-1 gap-10 bg-mist px-8 py-14 text-ink md:grid-cols-4 md:px-14">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-2 gap-7 py-12 md:gap-10 md:py-14 text-ink md:grid-cols-4">
+          <div className="col-span-2">
             <Link
               to="/"
               className="font-display text-[1.875rem] font-normal uppercase leading-tight tracking-[0.06em] text-ink"

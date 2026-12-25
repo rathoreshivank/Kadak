@@ -6,12 +6,12 @@ export default function Button({
   ...props
 }) {
   const base =
-    "inline-flex cursor-pointer items-center justify-center rounded-button px-7 py-3 text-nav font-medium uppercase tracking-caps transition-opacity disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex cursor-pointer items-center justify-center rounded-button px-7 py-3 text-nav font-medium uppercase tracking-caps transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
   const variants = {
-    primary: "bg-ink text-surface hover:opacity-85",
+    primary: "bg-ink text-surface hover:bg-ink-soft",
     mist: "bg-mist text-ink hover:bg-mist-deep",
-    outline: "border border-ink bg-transparent text-ink hover:bg-bg-warm",
+    outline: "border border-border bg-transparent text-ink hover:bg-bg-warm",
   };
 
   return (

@@ -1,65 +1,77 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getProducts } from "../api/products.js";
-import ProductCard from "../components/product/ProductCard.jsx";
-import ProductCardSkeleton from "../components/product/ProductCardSkeleton.jsx";
-import Button from "../components/ui/Button.jsx";
-
+import ProductGrid from "../components/product/ProductGrid.jsx";
+import ErrorMessage from "../components/ui/ErrorMessage.jsx";
+const collections = [
+  ["Single-estate", "Coffee", "category=coffee"],
+  ["Spiced", "Masala Chai", "category=tea&teaType=Masala+Chai"],
+  ["Full-bodied", "Dark roasts", "category=coffee&roastLevel=Dark"],
+  ["Small-lot", "Tea", "category=tea"],
+];
 export default function HomePage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["products", "bestsellers"],
     queryFn: () => getProducts({ sort: "popular", limit: 4 }),
   });
-
-  const bestsellers = data?.products || [];
-
   return (
     <>
-      <section className="bg-bg-warm py-20 md:py-28">
-        <div className="page-shell">
-          <p className="font-sans text-label font-semibold uppercase tracking-nav text-muted">
-            Indian Coffee &amp; Chai
-          </p>
-          <h1 className="mt-4 max-w-2xl font-display text-display md:text-display-lg">
-            Roasted fresh, brewed <em>simply.</em>
+      <section className="relative mx-auto max-w-page bg-bg-warm md:flex md:aspect-[3/1] md:min-h-80 md:items-center">
+        <img
+          src="/morning.jpg"
+          alt="Filter coffee in a steel tumbler beside a glass of chai"
+          fetchPriority="high"
+          width="2172"
+          height="724"
+          className="aspect-[5/3] w-full object-cover object-[92%_center] md:absolute md:inset-0 md:size-full md:object-[60%_center]"
+        />
+        <div className="relative px-gutter py-9 text-center md:pl-[7%] md:text-left">
+          <p className="caps">Indian coffee &amp; chai</p>
+          <h1 className="mt-4 text-display-lg leading-[1.02] md:text-[clamp(44px,5vw,70px)]">
+            Roasted fresh,
+            <br />
+            brewed <em>simply.</em>
           </h1>
-          <p className="mt-4 max-w-lg text-body text-muted">
-            Single-estate coffees and small-lot Indian teas sourced directly and
-            packed to order.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link to="/shop">
-              <Button variant="primary">Shop All</Button>
-            </Link>
-            <Link to="/shop?category=tea">
-              <Button variant="outline">Explore Teas</Button>
-            </Link>
-          </div>
+          <Link
+            className="caps mt-7 inline-flex bg-ink px-8 py-4 text-surface hover:bg-ink-soft"
+            to="/shop"
+          >
+            Shop all
+          </Link>
         </div>
       </section>
-
-      <section className="bg-bg py-section">
-        <div className="page-shell">
-          <div className="flex items-end justify-between border-b border-border pb-5">
-            <h2 className="font-display text-display">Bestsellers</h2>
-            <Link
-              to="/shop"
-              className="font-sans text-label font-semibold uppercase tracking-caps text-ink underline underline-offset-4 hover:opacity-65"
-            >
-              View All
-            </Link>
-          </div>
-
-          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-7">
-            {isLoading
-              ? Array.from({ length: 4 }).map((_, i) => (
-                  <ProductCardSkeleton key={i} />
-                ))
-              : bestsellers.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-          </div>
+      <nav
+        aria-label="Shop by collection"
+        className="mx-auto grid max-w-page grid-cols-2 border-y border-border bg-bg-warm py-6 md:grid-cols-4 md:py-10"
+      >
+        {collections.map(([subtitle, title, query]) => (
+          <Link
+            key={title}
+            to={"/shop?" + query}
+            className="group border-border py-3 text-center odd:border-r md:[&:not(:last-child)]:border-r"
+          >
+            <span className="block font-display text-xl italic text-muted md:text-2xl">
+              {subtitle}
+            </span>
+            <span className="caps mt-1 block group-hover:underline group-hover:underline-offset-4">
+              {title}
+            </span>
+          </Link>
+        ))}
+      </nav>
+      <section className="page-shell py-12 md:py-section">
+        <div className="mb-9 flex items-baseline justify-between">
+          <h2 className="text-display md:text-5xl">Bestsellers</h2>
+          <Link className="caps underline underline-offset-4" to="/shop?sort=popular">
+            View all
+          </Link>
         </div>
+        {error ? (
+          <ErrorMessage message={error.message} />
+        ) : (
+          <ProductGrid loading={isLoading} products={data?.products || []} />
+        )}
+        {data?.products.length === 0 && <p>Our shelves are empty today.</p>}
       </section>
     </>
   );

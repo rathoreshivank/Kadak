@@ -1,6 +1,6 @@
 export default function ErrorMessage({ message = "Something went wrong." }) {
   return (
-    <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div role="alert" className="border border-border bg-bg-warm px-4 py-3 text-sold-out">
       {message}
     </div>
   );

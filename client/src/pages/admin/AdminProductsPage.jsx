@@ -1,10 +1,178 @@
-export default function AdminProductsPage() {
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import * as api from "../../api/products.js";
+import { formatCurrency } from "../../utils/formatCurrency.js";
+import AdminNav from "../../components/admin/AdminNav.jsx";
+import Pager from "../../components/admin/Pager.jsx";
+import ProductEditor from "../../components/admin/ProductEditor.jsx";
+import ProductImage from "../../components/product/ProductImage.jsx";
+import Button from "../../components/ui/Button.jsx";
+import Input from "../../components/ui/Input.jsx";
+import ErrorMessage from "../../components/ui/ErrorMessage.jsx";
+import Skeleton from "../../components/ui/Skeleton.jsx";
+import Modal from "../../components/ui/Modal.jsx";
+
+function Stock({ slug }) {
+  const [enabled, setEnabled] = useState(false);
+  const { data, error, isFetching, refetch, isStale } = useQuery({
+    queryKey: ["product", slug],
+    queryFn: () => api.getProductBySlug(slug),
+    enabled,
+    refetchOnWindowFocus: false,
+  });
+  if (isFetching) return "Checking…";
+  if (enabled && data?.variants && !isStale)
+    return data.variants.reduce((sum, v) => sum + v.stock, 0);
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">Admin — Products</h1>
-      <p className="mt-2 text-sm text-[var(--color-muted)]">
-        Create, edit, and delete products (Phase 4 — separate lazy chunk).
-      </p>
+    <button className="underline" onClick={() => (enabled ? refetch() : setEnabled(true))}>
+      {error ? "Retry" : "Check stock"}
+    </button>
+  );
+}
+
+export default function AdminProductsPage() {
+  const client = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [modal, setModal] = useState(null);
+  const params = { page, limit: 50, ...(search ? { search } : {}) };
+  const { data, error, isLoading, isFetching, isPlaceholderData } = useQuery({
+    queryKey: ["products", "admin", params],
+    queryFn: () => api.getProducts(params),
+    placeholderData: (prev) => prev,
+  });
+  const product = modal?.product;
+  const deleting = modal?.action === "Delete";
+  const mutation = useMutation({
+    mutationFn: (payload) =>
+      deleting
+        ? api.deleteProduct(product._id)
+        : product
+          ? api.updateProduct(product._id, payload)
+          : api.createProduct(payload),
+    onSuccess: (result) => {
+      for (const slug of new Set([product?.slug, result.slug]))
+        if (slug) client.invalidateQueries({ queryKey: ["product", slug] });
+      client.invalidateQueries({ queryKey: ["products"] });
+      client.invalidateQueries({ queryKey: ["cart"] });
+      if (deleting && data.products.length === 1 && page > 1) setPage(page - 1);
+      toast.success(deleting ? "Product deleted" : "Product saved");
+      setModal(null);
+    },
+  });
+  function open(action, product) {
+    mutation.reset();
+    setModal({ action, product });
+  }
+  return (
+    <section className="page-shell py-12">
+      <AdminNav />
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-display-lg">Products</h1>
+        <Button onClick={() => open("Create")}>Create product</Button>
+      </div>
+      <form
+        className="mb-6 flex max-w-md"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(e.currentTarget.elements.term.value.trim());
+          setPage(1);
+        }}
+      >
+        <Input
+          type="search"
+          name="term"
+          aria-label="Search products"
+          placeholder="Product name or tasting note"
+        />
+        <Button type="submit" variant="mist">
+          Search
+        </Button>
+      </form>
+      {error && <ErrorMessage message={error.message} />}
+      <div
+        aria-busy={isFetching}
+        className={`overflow-x-auto border-t transition-opacity ${isFetching && !isLoading ? "refreshing" : "border-transparent"}`}
+      >
+        <table className="ledger">
+          <thead>
+            <tr>
+              {["Product", "Category", "From", "Total stock", "Actions"].map((c) => (
+                <th key={c}>{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data?.products.map((p) => (
+              <tr key={p._id}>
+                <td>
+                  <div className="flex items-center gap-4">
+                    <div className="relative h-20 w-16 shrink-0">
+                      <ProductImage mini product={p} />
+                    </div>
+                    {p.name}
+                  </div>
+                </td>
+                <td>{p.category}</td>
+                <td>{formatCurrency(p.basePrice)}</td>
+                <td>
+                  <Stock key={p.slug} slug={p.slug} />
+                </td>
+                <td className="caps whitespace-nowrap">
+                  <button disabled={isPlaceholderData} onClick={() => open("Edit", p)}>
+                    Edit
+                  </button>
+                  <button
+                    className="ml-5 text-sold-out"
+                    disabled={isPlaceholderData}
+                    onClick={() => open("Delete", p)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {isLoading && <Skeleton rows={6} columns={5} height="h-28" />}
+        {data && !data.products.length && <p className="py-10">No matching products.</p>}
+      </div>
+      <Pager page={page} data={data} setPage={setPage} />
+      {modal && (
+        <Modal
+          small={deleting}
+          title={modal.action + " product"}
+          onClose={() => {
+            if (!mutation.isPending) setModal(null);
+          }}
+        >
+          {deleting ? (
+            <>
+              <p className="mb-6">
+                Delete {product.name}? This removes it from the shop and existing carts.
+              </p>
+              <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+                Delete product
+              </Button>
+              <button
+                className="caps ml-4"
+                disabled={mutation.isPending}
+                onClick={() => setModal(null)}
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <ProductEditor
+              slug={product?.slug}
+              save={mutation.mutate}
+              pending={mutation.isPending}
+            />
+          )}
+          {mutation.error && <ErrorMessage message={mutation.error.message} />}
+        </Modal>
+      )}
     </section>
   );
 }

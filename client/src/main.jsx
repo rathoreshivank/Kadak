@@ -24,10 +24,20 @@ createRoot(document.getElementById("root")).render(
         <AuthProvider>
           <CartUIProvider>
             <App />
-            <Toaster position="bottom-right" richColors />
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                style: {
+                  borderRadius: 0,
+                  boxShadow: "none",
+                  fontFamily: "var(--font-sans)",
+                  borderColor: "var(--color-border)",
+                },
+              }}
+            />
           </CartUIProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
-  </StrictMode>
+  </StrictMode>,
 );

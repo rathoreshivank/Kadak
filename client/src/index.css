@@ -54,8 +54,9 @@
   --radius-input: 0px;
 
   /* Spacing rhythm & layout */
-  --spacing-page: 1.5rem;      /* 24px horizontal gutter mobile */
-  --spacing-page-lg: 2.5rem;   /* 40px horizontal gutter desktop */
+  /* Keep the gutter name separate so max-w-page resolves to the container. */
+  --spacing-gutter: 1.5rem;      /* 24px horizontal gutter mobile */
+  --spacing-gutter-lg: 2.5rem;   /* 40px horizontal gutter desktop */
   --spacing-section: 4.5rem;   /* 72px vertical section spacing */
   --spacing-header: 5.5rem;    /* 88px header height */
   --container-page: 82rem;     /* 1312px max width */
@@ -94,16 +95,36 @@
   }
 }
 
+main:has(> .account-page) {
+  display: grid;
+}
+
 /* Shared layout helper so every page aligns to the same rhythm */
 .page-shell {
   width: 100%;
   max-width: var(--container-page);
   margin-inline: auto;
-  padding-inline: var(--spacing-page);
+  padding-inline: var(--spacing-gutter);
 }
 
 @media (min-width: 768px) {
   .page-shell {
-    padding-inline: var(--spacing-page-lg);
+    padding-inline: var(--spacing-gutter-lg);
   }
+}
+
+
+@layer base {
+ button:not(:disabled), select { cursor:pointer; }
+ button:disabled { cursor:not-allowed; opacity:.5; }
+ select, textarea { @apply rounded-none border border-border bg-surface px-3 py-2 focus:border-ink; }
+ a, button { @apply transition-colors duration-150; }
+}
+@layer components {
+ .caps { @apply font-sans text-label font-medium uppercase tracking-caps; }
+ .action { @apply inline-flex items-center justify-center bg-mist px-6 py-3 text-nav font-medium uppercase tracking-caps hover:bg-mist-deep; }
+ .refreshing { @apply border-t border-mist-deep opacity-70; }
+ .ledger { @apply w-full text-left text-sm; }
+ .ledger th { @apply text-label font-medium uppercase tracking-caps text-muted; }
+ .ledger td, .ledger th { @apply border-b border-border py-4 pr-5; }
 }

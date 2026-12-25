@@ -1,9 +1,11 @@
-export default function Badge({ children, className = "" }) {
+const styles = {
+  default: "bg-bg-subtle text-muted",
+  mist: "bg-mist",
+  soldOut: "text-sold-out bg-bg-warm",
+  ink: "bg-ink text-surface",
+};
+export default function Badge({ variant = "default", children }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full border border-[var(--color-border)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-muted)] ${className}`}
-    >
-      {children}
-    </span>
+    <span className={`caps inline-flex items-center px-2 py-1 ${styles[variant]}`}>{children}</span>
   );
 }

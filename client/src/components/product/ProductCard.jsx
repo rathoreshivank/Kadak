@@ -1,87 +1,42 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { formatCurrency } from "../../utils/formatCurrency.js";
-import { optimizeImage } from "../../utils/optimizeImage.js";
-
-// Simple Blue Tokai-inspired card: image, price badge, name, Add to Cart + "+".
-// tastingNotes and quickFacts intentionally live on ProductView / ProductDetailPage.
+import { getProductBySlug } from "../../api/products.js";
+import ProductImage from "./ProductImage.jsx";
 export default function ProductCard({ product, onQuickView }) {
-  const imageUrl = optimizeImage(product.images?.[0], 480);
-
+  const client = useQueryClient();
+  const { slug, name, basePrice } = product;
+  function warm() {
+    client.prefetchQuery({ queryKey: ["product", slug], queryFn: () => getProductBySlug(slug) });
+    import("../../pages/ProductDetailPage.jsx").catch(() => {});
+  }
   return (
-    <article className="group flex h-full flex-col">
-      <Link to={`/products/${product.slug}`} className="relative block overflow-hidden bg-bg-linen">
-        <div className="aspect-[3/4] w-full">
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={product.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center border border-border/70 px-6 text-center">
-              <span className="text-label font-medium uppercase tracking-nav text-muted">
-                {product.category === "tea" ? "Small-Lot Tea" : "Roasted Coffee"}
-              </span>
-              <span className="mt-2 font-display text-[1.5rem] leading-tight text-ink">
-                {product.name}
-              </span>
-            </div>
-          )}
+    <article className="min-w-0" onMouseEnter={warm} onFocus={warm}>
+      <Link to={`/products/${slug}`} className="block">
+        <div className="relative aspect-[3/4]">
+          <ProductImage product={product} />
+          <span className="absolute bottom-0 left-0 bg-mist px-3 py-1.5 text-card font-semibold">
+            {formatCurrency(basePrice)}
+          </span>
         </div>
-
-        <span className="absolute bottom-0 left-0 bg-mist px-3 py-1.5 font-sans text-card font-semibold text-ink">
-          {formatCurrency(product.basePrice)}
-        </span>
+        <p className="mt-4 line-clamp-2 h-9 text-label font-semibold uppercase tracking-caps md:h-[42px] md:text-card lg:h-[21px] lg:line-clamp-1">
+          {name}
+        </p>
+        <p className="mt-1 h-5 truncate text-sm text-muted">
+          {product.flavourProfile?.join(" · ") || product.category}
+        </p>
       </Link>
-
-      <div className="flex flex-1 flex-col pt-3.5">
-        <Link
-          to={`/products/${product.slug}`}
-          className="line-clamp-1 font-sans text-card font-semibold uppercase tracking-[0.06em] text-ink hover:opacity-65"
-        >
-          {product.name}
-        </Link>
-
-        <div className="mt-auto flex items-stretch gap-2 pt-4">
-          {onQuickView ? (
-            <button
-              type="button"
-              onClick={() => onQuickView(product)}
-              className="flex-1 cursor-pointer bg-mist px-4 py-2.5 font-sans text-label font-semibold uppercase tracking-caps text-ink transition-colors hover:bg-mist-deep"
-            >
-              Add to Cart
-            </button>
-          ) : (
-            <Link
-              to={`/products/${product.slug}`}
-              className="flex flex-1 items-center justify-center bg-mist px-4 py-2.5 font-sans text-label font-semibold uppercase tracking-caps text-ink transition-colors hover:bg-mist-deep"
-            >
-              Add to Cart
-            </Link>
-          )}
-
-          {onQuickView ? (
-            <button
-              type="button"
-              onClick={() => onQuickView(product)}
-              aria-label={`Quick view ${product.name}`}
-              className="flex w-10 cursor-pointer items-center justify-center border border-border text-ink transition-colors hover:border-ink"
-            >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          ) : (
-            <Link
-              to={`/products/${product.slug}`}
-              aria-label={`View ${product.name}`}
-              className="flex w-10 items-center justify-center border border-border text-ink transition-colors hover:border-ink"
-            >
-              <Plus className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          )}
-        </div>
-      </div>
+      <button
+        className="caps mt-4 flex h-10 w-full items-center bg-mist-deep hover:bg-mist"
+        aria-label={`Quick view ${name}`}
+        onClick={() => onQuickView(product)}
+      >
+        <span className="flex-1 text-[10px] sm:text-label">Quick view</span>
+        <span className="grid h-full w-9 place-items-center border border-border bg-surface">
+          <Plus size={16} strokeWidth={1.5} />
+        </span>
+      </button>
     </article>
   );
 }

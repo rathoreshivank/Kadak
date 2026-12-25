@@ -36,6 +36,7 @@ export default function FilterSidebar({
   onToggleMulti,
   onToggleInStock,
   onClear,
+  onPrice,
 }) {
   if (!options) return null;
 
@@ -51,6 +52,9 @@ export default function FilterSidebar({
     filters.roastLevel.length > 0 ||
     filters.teaType.length > 0 ||
     filters.flavourProfile.length > 0 ||
+    filters.drinkingPreference.length ||
+    filters.minPrice ||
+    filters.maxPrice ||
     filters.inStock;
 
   return (
@@ -102,6 +106,45 @@ export default function FilterSidebar({
         onToggle={(val) => onToggleMulti("flavourProfile", val)}
       />
 
+      <FilterGroup
+        title="Drinking preference"
+        options={options.DRINKING_PREFERENCES}
+        selected={filters.drinkingPreference}
+        onToggle={(v) => onToggleMulti("drinkingPreference", v)}
+      />
+      <form
+        key={filters.minPrice + "-" + filters.maxPrice}
+        className="space-y-3 border-b border-border pb-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const { minPrice, maxPrice } = e.currentTarget.elements;
+          if (minPrice.value && maxPrice.value && +minPrice.value > +maxPrice.value) {
+            maxPrice.setCustomValidity("Maximum must be at least the minimum.");
+            maxPrice.reportValidity();
+            return;
+          }
+          onPrice({ minPrice: minPrice.value, maxPrice: maxPrice.value });
+        }}
+        onInput={(e) => e.currentTarget.elements.maxPrice.setCustomValidity("")}
+      >
+        <p className="caps">Price range (₹)</p>
+        <div className="flex gap-2">
+          {["minPrice", "maxPrice"].map((key, i) => (
+            <input
+              key={key}
+              aria-label={i ? "Maximum price" : "Minimum price"}
+              name={key}
+              placeholder={i ? "Max" : "Min"}
+              type="number"
+              min="0"
+              step="any"
+              className="w-1/2 border border-border p-2"
+              defaultValue={filters[key]}
+            />
+          ))}
+        </div>
+        <button className="caps underline underline-offset-4">Apply price</button>
+      </form>
       <label className="flex cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-soft hover:text-ink">
         <input
           type="checkbox"

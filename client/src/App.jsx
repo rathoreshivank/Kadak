@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import Skeleton from "./components/ui/Skeleton.jsx";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import CartDrawer from "./components/cart/CartDrawer.jsx";
@@ -20,13 +21,17 @@ const AdminOrdersPage = lazy(() => import("./pages/admin/AdminOrdersPage.jsx"));
 
 function PageFallback() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-[var(--color-muted)]">
-      Loading...
+    <div className="page-shell py-12">
+      <Skeleton rows={1} height="h-96" />
     </div>
   );
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
