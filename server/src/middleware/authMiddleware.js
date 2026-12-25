@@ -24,7 +24,11 @@ export const protect = async (req, res, next) => {
     next(); // Proceed to the route handler
     
   } catch (error) {
-    return res.status(401).json({ message: "Not authorized", error: error.message });
+    const message =
+      error.name === "TokenExpiredError"
+        ? "Session expired. Please sign in again."
+        : "Not authorized";
+    return res.status(401).json({ message });
   }
 };
 

@@ -114,7 +114,10 @@ const orderSchema = new mongoose.Schema(
     paymentInfo: {
       razorpayOrderId: String,
       razorpayPaymentId: String,
-      razorpaySignature: String,
+      razorpaySignature: {
+        type: String,
+        select: false,
+      },
     },
     paidAt: Date,
   },

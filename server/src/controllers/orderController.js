@@ -216,10 +216,12 @@ export const verifyPayment = async (req, res) => {
         },
       },
       { returnDocument: "after" }
-    );
+    ).select("-paymentInfo.razorpaySignature");
 
     if (!paidOrder) {
-      const latestOrder = await Order.findById(order._id);
+      const latestOrder = await Order.findById(order._id).select(
+        "-paymentInfo.razorpaySignature"
+      );
       return res
         .status(200)
         .json({ message: "Payment already verified", order: latestOrder });

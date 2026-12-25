@@ -53,9 +53,8 @@ export const registerUser = async (req, res) => {
     if (error.name === "ValidationError") {
       return res.status(400).json({ message: error.message });
     }
-    res
-      .status(500)
-      .json({ message: "Server error", error: error.message });
+    console.error("Error registering user:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -84,9 +83,8 @@ export const loginUser = async (req, res) => {
     res.status(200).json(formatUserResponse(user));
 
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Server error", error: error.message });
+    console.error("Error logging in:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
