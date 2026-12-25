@@ -9,6 +9,14 @@ import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import Stepper from "../ui/Stepper.jsx";
 
+const factLabels = {
+  origin: "Origin",
+  altitude: "Altitude",
+  brewTemp: "Brew temperature",
+  steepTime: "Steep time",
+  caffeine: "Caffeine",
+};
+
 export default function ProductPurchase({ product, onClose }) {
   const [selected, setSelected] = useState();
   const [index, setIndex] = useState(0);
@@ -16,6 +24,8 @@ export default function ProductPurchase({ product, onClose }) {
   const { busy, addItem } = useCart();
   const { isLoading } = useAuth();
   const { variants, name, category, description, images } = product;
+  const notes = product.tastingNotes || [];
+  const facts = Object.keys(factLabels).filter((k) => product.quickFacts?.[k]);
   const variant =
     variants.find((v) => v._id === selected && v.stock) ||
     variants.find((v) => v.stock) ||
@@ -42,7 +52,7 @@ export default function ProductPurchase({ product, onClose }) {
           </div>
         )}
         <div
-          className={`relative aspect-[3/4] w-full min-w-0 self-start lg:flex-1 ${onClose ? "mx-auto max-w-40 md:max-w-none" : ""}`}
+          className={`relative aspect-[3/4] w-full min-w-0 self-start overflow-hidden border border-border lg:flex-1 ${onClose ? "mx-auto max-w-40 md:max-w-none" : ""}`}
         >
           <ProductImage product={product} index={index} primary />
         </div>
@@ -104,6 +114,30 @@ export default function ProductPurchase({ product, onClose }) {
           >
             View Full Details
           </Link>
+        )}
+        {!onClose && (notes.length > 0 || facts.length > 0) && (
+          <div className="space-y-6 border-t border-border pt-7">
+            {notes.length > 0 && (
+              <div>
+                <h2 className="caps text-muted">Tasting notes</h2>
+                <p className="mt-2 font-display text-xl italic capitalize text-ink">
+                  {notes.join(" · ")}
+                </p>
+              </div>
+            )}
+            {facts.length > 0 && (
+              <dl className="divide-y divide-border border-y border-border text-[0.9375rem]">
+                {facts.map((key) => (
+                  <div key={key} className="flex items-baseline justify-between gap-6 py-3">
+                    <dt className="shrink-0 text-muted">{factLabels[key]}</dt>
+                    <dd className="text-right font-medium wrap-anywhere text-ink">
+                      {product.quickFacts[key]}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         )}
       </div>
     </div>

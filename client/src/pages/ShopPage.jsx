@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { getProductOptions, getProducts } from "../api/products.js";
 import ProductGrid from "../components/product/ProductGrid.jsx";
 import FilterSidebar from "../components/product/FilterSidebar.jsx";
@@ -14,6 +14,62 @@ const readList = (params, key) => {
   const raw = params.get(key);
   return raw ? [...new Set(raw.split(",").filter(Boolean))] : [];
 };
+
+const PAGE_SIZE = 12;
+
+const banners = {
+  all: {
+    image: "/morning.jpg",
+    eyebrow: "Roasted fresh, packed to order",
+    title: (
+      <>
+        Shop <em>Coffee &amp; Chai</em>
+      </>
+    ),
+  },
+  coffee: {
+    image: "/hero-coffee.jpg",
+    eyebrow: "Chikmagalur · Coorg · Nilgiris",
+    title: (
+      <>
+        Single-estate <em>Coffee</em>
+      </>
+    ),
+  },
+  tea: {
+    image: "/hero-tea.jpg",
+    eyebrow: "Assam · Darjeeling · Spices",
+    title: (
+      <>
+        Tea &amp; <em>Masala Chai</em>
+      </>
+    ),
+  },
+};
+
+// Page numbers with ellipses, e.g. 1 … 4 5 6 … 12
+function pageWindow(page, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, page - 1, page, page + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const result = [];
+  sorted.forEach((p, i) => {
+    if (i && p - sorted[i - 1] > 1) result.push("gap-" + p);
+    result.push(p);
+  });
+  return result;
+}
+
+const chipLabel = (key, item) =>
+  key === "inStock"
+    ? "In stock"
+    : key === "minPrice"
+      ? "From ₹" + item
+      : key === "maxPrice"
+        ? "Up to ₹" + item
+        : key === "search"
+          ? `“${item}”`
+          : item;
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -60,7 +116,7 @@ export default function ShopPage() {
     return () => clearTimeout(timer);
   }, [searchInput, urlSearch, searchParams, setSearchParams]);
 
-  const queryParams = { sort, page, limit: 12 };
+  const queryParams = { sort, page, limit: PAGE_SIZE };
   const chips = [];
   for (const [key, value] of Object.entries({ ...filters, search: urlSearch })) {
     if (!value || (!value.length && value !== true)) continue;
@@ -145,103 +201,165 @@ export default function ShopPage() {
   const products = data?.products || [];
   const totalPages = data?.totalPages || 1;
   const total = data?.total || 0;
+  const firstShown = total ? (page - 1) * PAGE_SIZE + 1 : 0;
+  const lastShown = Math.min(page * PAGE_SIZE, total);
+  const banner =
+    filters.category.length === 1 ? banners[filters.category[0]] || banners.all : banners.all;
+  const pill =
+    "h-11 rounded-full border text-sm outline-none transition-colors focus:border-ink/40";
 
   return (
-    <section className="bg-bg py-8 md:py-12">
-      <div className="page-shell">
-        <div className="flex flex-col gap-6 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="font-display text-display md:text-5xl">
-              {filters.category.length === 1 && filters.category[0] === "coffee" ? (
-                <>
-                  Shop <em>Coffee</em>
-                </>
-              ) : filters.category.length === 1 && filters.category[0] === "tea" ? (
-                <>
-                  Shop <em>Tea &amp; Chai</em>
-                </>
-              ) : (
-                <>
-                  Shop <em>Coffee &amp; Chai</em>
-                </>
-              )}
-            </h1>
-            <p className="mt-2 text-label uppercase tracking-caps text-muted">
-              {isLoading ? (
-                <span className="block h-[18px] w-20 animate-pulse bg-bg-subtle" />
-              ) : (
-                `${total} products`
-              )}
-            </p>
+    <section className="bg-bg pb-14 md:pb-section">
+      {/* Category-aware page banner with a scalloped bottom edge */}
+      <div className="page-shell pt-5 md:pt-8">
+        <div className="scallop-bottom relative h-44 overflow-hidden bg-bg-warm sm:h-52 md:h-64">
+          <img
+            src={banner.image}
+            alt=""
+            width="2172"
+            height="724"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-[75%_center]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-bg-warm/95 via-bg-warm/75 to-transparent md:via-bg-warm/45"
+          />
+          <div className="relative flex h-full flex-col justify-center px-6 pb-3 md:px-12">
+            <p className="caps text-muted">{banner.eyebrow}</p>
+            <h1 className="mt-2 font-display text-display font-medium md:text-5xl">{banner.title}</h1>
           </div>
+        </div>
+      </div>
+
+      <div className="page-shell">
+        {/* Toolbar: result count, search, sort */}
+        <div className="flex flex-col gap-4 border-b border-border py-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-sm text-muted" aria-live="polite">
+            {isLoading ? (
+              <span className="block h-5 w-44 animate-pulse rounded-full bg-bg-subtle" />
+            ) : total ? (
+              <>
+                Showing{" "}
+                <span className="font-semibold text-ink">
+                  {firstShown}–{lastShown}
+                </span>{" "}
+                of <span className="font-semibold text-ink">{total}</span>{" "}
+                {total === 1 ? "product" : "products"}
+              </>
+            ) : (
+              "No matching products"
+            )}
+          </p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <input
-              type="search"
-              id="catalog-search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search coffee or tea..."
-              aria-label="Search products"
-              className="w-full border border-border bg-surface px-3.5 py-2.5 text-[0.9375rem] text-ink outline-none focus:border-ink sm:w-56"
-            />
+            <label className="relative w-full sm:w-72">
+              <Search
+                size={16}
+                strokeWidth={1.75}
+                className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted"
+              />
+              <input
+                type="search"
+                id="catalog-search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search coffee, chai, notes…"
+                aria-label="Search products"
+                className={`${pill} w-full border-transparent bg-bg-subtle pr-10 pl-11 text-ink placeholder:text-muted focus:bg-surface [&::-webkit-search-cancel-button]:appearance-none`}
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearchInput("")}
+                  className="absolute top-1/2 right-3 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-border hover:text-ink"
+                >
+                  <X size={14} strokeWidth={1.75} />
+                </button>
+              )}
+            </label>
 
-            <select
-              value={sort}
-              onChange={(e) => handleSort(e.target.value)}
-              aria-label="Sort products"
-              className="min-w-0 flex-1 cursor-pointer border border-border bg-surface px-2 py-2.5 font-sans text-label font-medium uppercase tracking-caps text-ink outline-none focus:border-ink"
-            >
-              <option value="newest">Newest</option>
-              <option value="popular">Bestsellers</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-            </select>
+            <label className="relative min-w-0 flex-1 sm:flex-none">
+              <span className="sr-only">Sort products</span>
+              <select
+                value={sort}
+                onChange={(e) => handleSort(e.target.value)}
+                className={`${pill} w-full appearance-none border-border bg-surface pr-10 pl-4 font-medium text-ink`}
+              >
+                <option value="newest">Sort: Newest</option>
+                <option value="popular">Sort: Bestsellers</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+              <ChevronDown
+                size={16}
+                strokeWidth={1.75}
+                className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
+              />
+            </label>
 
             <button
               type="button"
               id="filters-button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-2 border border-border px-3.5 py-2.5 font-sans text-label font-medium uppercase tracking-caps text-ink lg:hidden"
+              className={`${pill} inline-flex items-center gap-2 border-border px-4 font-medium text-ink lg:hidden`}
             >
-              <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
+              <SlidersHorizontal size={16} strokeWidth={1.75} />
               Filters
+              {chips.length > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[10px] font-semibold text-surface">
+                  {chips.length}
+                </span>
+              )}
             </button>
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
-            <FilterSidebar
-              options={options}
-              filters={filters}
-              onToggleMulti={toggleMulti}
-              onToggleInStock={toggleInStock}
-              onClear={clearAll}
-              onPrice={change}
-            />
+            <div className="filter-scroll sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-4">
+              <FilterSidebar
+                options={options}
+                filters={filters}
+                onToggleMulti={toggleMulti}
+                onToggleInStock={toggleInStock}
+                onClear={clearAll}
+                onPrice={change}
+              />
+            </div>
           </aside>
 
           <div className="min-w-0">
             {optionError && <ErrorMessage message={optionError.message} />}
             {!!chips.length && (
-              <div className="mb-6 flex flex-wrap gap-2">
+              <div className="mb-7 flex flex-wrap items-center gap-2">
                 {chips.map(({ key, item, multi }) => (
                   <button
                     key={key + item}
-                    className="flex max-w-full items-center gap-2 bg-bg-subtle px-3 py-2 text-sm wrap-anywhere"
-                    onClick={() => (multi ? toggleMulti(key, item) : change({ [key]: "" }))}
+                    type="button"
+                    aria-label={`Remove filter ${chipLabel(key, item)}`}
+                    className="flex max-w-full items-center gap-1.5 rounded-full bg-mist px-3.5 py-1.5 text-xs font-medium capitalize text-ink transition-colors hover:bg-mist-deep wrap-anywhere"
+                    onClick={() =>
+                      key === "search"
+                        ? setSearchInput("")
+                        : multi
+                          ? toggleMulti(key, item)
+                          : change({ [key]: "" })
+                    }
                   >
-                    {key === "inStock"
-                      ? "In stock"
-                      : key === "minPrice"
-                        ? "From ₹" + item
-                        : key === "maxPrice"
-                          ? "Up to ₹" + item
-                          : item}
-                    <X size={14} strokeWidth={1.5} />
+                    {chipLabel(key, item)}
+                    <X size={13} strokeWidth={2} />
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="ml-1 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+                >
+                  Clear all
+                </button>
               </div>
             )}
             <div
@@ -267,25 +385,48 @@ export default function ShopPage() {
                   <ProductGrid products={products} count={12} />
 
                   {totalPages > 1 && (
-                    <div className="mt-14 flex flex-wrap items-center justify-center gap-3 border-t border-border pt-8">
-                      <Button
-                        variant="outline"
+                    <nav
+                      aria-label="Pagination"
+                      className="mt-16 flex flex-wrap items-center justify-center gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        aria-label="Previous page"
                         disabled={page <= 1}
                         onClick={() => goToPage(page - 1)}
+                        className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-bg-subtle"
                       >
-                        Previous
-                      </Button>
-                      <span className="font-sans text-label uppercase tracking-caps text-muted">
-                        Page {page} of {totalPages}
-                      </span>
-                      <Button
-                        variant="outline"
+                        <ChevronLeft size={18} strokeWidth={1.5} />
+                      </button>
+                      {pageWindow(page, totalPages).map((p) =>
+                        typeof p === "string" ? (
+                          <span key={p} className="px-1 text-muted">
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={p}
+                            type="button"
+                            aria-current={p === page ? "page" : undefined}
+                            onClick={() => goToPage(p)}
+                            className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-sm font-medium transition-colors ${
+                              p === page ? "bg-ink text-surface" : "text-ink hover:bg-bg-subtle"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        ),
+                      )}
+                      <button
+                        type="button"
+                        aria-label="Next page"
                         disabled={page >= totalPages}
                         onClick={() => goToPage(page + 1)}
+                        className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-bg-subtle"
                       >
-                        Next
-                      </Button>
-                    </div>
+                        <ChevronRight size={18} strokeWidth={1.5} />
+                      </button>
+                    </nav>
                   )}
                 </>
               )}

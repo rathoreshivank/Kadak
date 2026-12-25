@@ -7,35 +7,46 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import ErrorMessage from "../components/ui/ErrorMessage.jsx";
 import Skeleton from "../components/ui/Skeleton.jsx";
 
-const labels = {
-  origin: "Origin",
-  altitude: "Altitude",
-  brewTemp: "Brew temperature",
-  steepTime: "Steep time",
-  caffeine: "Caffeine",
-};
 function Related({ category, slug }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["products", "related", category],
-    queryFn: () => getProducts({ category, limit: 4 }),
+    queryFn: () => getProducts({ category, limit: 5 }),
   });
-  const products = data?.products.filter((p) => p.slug !== slug) || [];
+  const products = (data?.products || []).filter((p) => p.slug !== slug).slice(0, 4);
   if (!isLoading && !products.length && !error) return null;
   return (
-    <section className="bg-bg-warm py-section">
-      <div className="page-shell">
-        <h2 className="mb-8 text-display">
-          More {category} to <em>try</em>
+    <section className="relative mx-auto max-w-page overflow-hidden bg-bg-warm py-12 md:py-20">
+      <div
+        aria-hidden="true"
+        className="dots pointer-events-none absolute -top-10 -left-16 h-64 w-64 [mask-image:radial-gradient(closest-side,black,transparent)]"
+      />
+      <div className="page-shell relative">
+        <h2 className="text-center font-sans text-base font-extrabold uppercase tracking-[0.16em] text-ink sm:text-lg">
+          You may also like
         </h2>
-        {error ? (
-          <ErrorMessage message={error.message} />
-        ) : (
-          <ProductGrid loading={isLoading} products={products} />
-        )}
+        <p className="mt-2 text-center font-display text-xl font-medium italic text-ink-soft">
+          More {category === "tea" ? "teas" : "coffees"} from our shelves
+        </p>
+        <div className="mt-10">
+          {error ? (
+            <ErrorMessage message={error.message} />
+          ) : (
+            <ProductGrid loading={isLoading} products={products} />
+          )}
+        </div>
+        <div className="mt-10 text-center">
+          <Link
+            to={`/shop?category=${category}`}
+            className="caps text-ink-soft underline underline-offset-4 hover:text-ink"
+          >
+            View all {category === "tea" ? "tea & chai" : "coffee"}
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
+
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const { data: product, error } = useQuery({
@@ -66,31 +77,10 @@ export default function ProductDetailPage() {
         <Skeleton rows={5} />
       </div>
     );
-  const facts = Object.keys(labels).filter((k) => product.quickFacts?.[k]);
   return (
     <>
-      <div className="page-shell py-12">
+      <div className="page-shell py-8 md:py-12">
         <ProductPurchase key={slug} product={product} />
-        {!!product.tastingNotes?.length && (
-          <section className="mt-12">
-            <h2 className="text-display">Tasting notes</h2>
-            <ul className="mt-4 flex flex-wrap gap-5">
-              {product.tastingNotes.map((note, i) => (
-                <li key={i}>{note}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {!!facts.length && (
-          <dl className="mt-8 grid grid-cols-2 divide-x divide-border border-y border-border md:grid-cols-5">
-            {facts.map((k) => (
-              <div key={k} className="p-4">
-                <dt className="caps text-muted">{labels[k]}</dt>
-                <dd className="mt-2">{product.quickFacts[k]}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
       <Related category={product.category} slug={slug} />
     </>
