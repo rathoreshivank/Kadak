@@ -3,29 +3,86 @@ import razorpay from "../config/razorpay.js";
 import Order from "../models/order.model.js";
 import Cart from "../models/cart.model.js";
 import Product from "../models/product.model.js";
-import { ORDER_STATUSES, PAYMENT_METHODS } from "../constants/orderOptions.js";
+import {
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+  ALLOWED_STATUS_TRANSITIONS,
+} from "../constants/orderOptions.js";
 
-// Lower variant stock, bump soldCount, and clear the user's cart after an order is confirmed.
-const finalizeInventoryAndCart = async (order, userId) => {
-  for (const item of order.items) {
-    const product = await Product.findById(item.product);
-    if (!product) continue;
-
-    const variant = product.variants.id(item.variantId);
-    if (!variant) continue;
-
-    if (variant.stock < item.quantity) {
-      console.warn(
-        `Not enough stock for order ${order._id}: ${product.name} (${variant.label})`
-      );
-      continue;
-    }
-
-    variant.stock -= item.quantity;
-    product.soldCount += item.quantity;
-    await product.save();
+// Atomically restore stock and safely decrement soldCount (never below 0).
+const restockItems = async (items) => {
+  for (const item of items) {
+    await Product.updateOne(
+      { _id: item.product, "variants._id": item.variantId },
+      { $inc: { "variants.$.stock": item.quantity } }
+    );
+    await Product.updateOne(
+      { _id: item.product, soldCount: { $gte: item.quantity } },
+      { $inc: { soldCount: -item.quantity } }
+    );
   }
+};
 
+// Atomically reserve stock for COD orders; rolls back earlier items if any fails.
+const reserveInventoryAtomic = async (items) => {
+  const reserved = [];
+  for (const item of items) {
+    const result = await Product.updateOne(
+      {
+        _id: item.product,
+        variants: {
+          $elemMatch: { _id: item.variantId, stock: { $gte: item.quantity } },
+        },
+      },
+      {
+        $inc: {
+          "variants.$.stock": -item.quantity,
+          soldCount: item.quantity,
+        },
+      }
+    );
+
+    if (result.modifiedCount !== 1) {
+      if (reserved.length > 0) {
+        await restockItems(reserved);
+      }
+      return { ok: false, failedItem: item };
+    }
+    reserved.push(item);
+  }
+  return { ok: true, reserved };
+};
+
+// Best-effort atomic stock deduction after online payment is already captured.
+// Marks item.stockDeducted = true only when the DB update succeeded.
+const deductInventoryBestEffort = async (items) => {
+  for (const item of items) {
+    const result = await Product.updateOne(
+      {
+        _id: item.product,
+        variants: {
+          $elemMatch: { _id: item.variantId, stock: { $gte: item.quantity } },
+        },
+      },
+      {
+        $inc: {
+          "variants.$.stock": -item.quantity,
+          soldCount: item.quantity,
+        },
+      }
+    );
+
+    if (result.modifiedCount === 1) {
+      item.stockDeducted = true;
+    } else {
+      console.warn(
+        `Not enough stock after payment capture: ${item.name} (${item.variantLabel})`
+      );
+    }
+  }
+};
+
+const clearUserCart = async (userId) => {
   const cart = await Cart.findOne({ user: userId });
   if (cart) {
     cart.items = [];
@@ -97,11 +154,11 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ message: "Invalid order total" });
     }
 
-    // Cash on Delivery skips Razorpay: confirm order immediately, deduct stock, clear cart
+    // Cash on Delivery skips Razorpay: validate first, reserve stock atomically, save order, clear cart
     if (paymentMethod === "cod") {
-      const order = await Order.create({
+      const order = new Order({
         user: req.user._id,
-        items: orderItems,
+        items: orderItems.map((item) => ({ ...item, stockDeducted: true })),
         shippingAddress,
         totalAmount,
         paymentMethod: "cod",
@@ -109,7 +166,24 @@ export const createOrder = async (req, res) => {
         paymentStatus: "Pending",
       });
 
-      await finalizeInventoryAndCart(order, req.user._id);
+      // Validate address & schema before touching inventory
+      await order.validate();
+
+      const reservation = await reserveInventoryAtomic(orderItems);
+      if (!reservation.ok) {
+        return res.status(409).json({
+          message: `${reservation.failedItem.name} (${reservation.failedItem.variantLabel}) just ran out of stock. Please review your cart.`,
+        });
+      }
+
+      try {
+        await order.save();
+      } catch (saveError) {
+        await restockItems(reservation.reserved);
+        throw saveError;
+      }
+
+      await clearUserCart(req.user._id);
       return res.status(201).json({ order });
     }
 
@@ -227,7 +301,12 @@ export const verifyPayment = async (req, res) => {
         .json({ message: "Payment already verified", order: latestOrder });
     }
 
-    await finalizeInventoryAndCart(paidOrder, req.user._id);
+    await deductInventoryBestEffort(paidOrder.items);
+    await Order.updateOne(
+      { _id: paidOrder._id },
+      { $set: { items: paidOrder.items } }
+    );
+    await clearUserCart(req.user._id);
 
     res.status(200).json({ message: "Payment verified", order: paidOrder });
   } catch (error) {
@@ -320,6 +399,17 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
+    if (status === order.status) {
+      return res.status(200).json(order);
+    }
+
+    const allowedNext = ALLOWED_STATUS_TRANSITIONS[order.status] || [];
+    if (!allowedNext.includes(status)) {
+      return res.status(400).json({
+        message: `Cannot change order status from ${order.status} to ${status}`,
+      });
+    }
+
     const isCod = order.paymentMethod === "cod";
     if (
       (status === "Shipped" || status === "Delivered") &&
@@ -331,15 +421,33 @@ export const updateOrderStatus = async (req, res) => {
       });
     }
 
-    order.status = status;
+    const updateFields = { status };
     // Mark Cash on Delivery orders as Paid once the courier marks them Delivered
     if (isCod && status === "Delivered" && order.paymentStatus !== "Paid") {
-      order.paymentStatus = "Paid";
-      order.paidAt = new Date();
+      updateFields.paymentStatus = "Paid";
+      updateFields.paidAt = new Date();
     }
-    await order.save();
 
-    res.status(200).json(order);
+    // Guard on the observed status so concurrent requests cannot double-restock on cancellation
+    const updatedOrder = await Order.findOneAndUpdate(
+      { _id: order._id, status: order.status },
+      { $set: updateFields },
+      { returnDocument: "after" }
+    );
+    if (!updatedOrder) {
+      return res.status(409).json({
+        message: "Order status changed concurrently. Please refresh.",
+      });
+    }
+
+    if (status === "Cancelled") {
+      const toRestock = updatedOrder.items.filter((item) => item.stockDeducted);
+      if (toRestock.length > 0) {
+        await restockItems(toRestock);
+      }
+    }
+
+    res.status(200).json(updatedOrder);
   } catch (error) {
     if (error.name === "CastError") {
       return res.status(400).json({ message: "Invalid order ID" });

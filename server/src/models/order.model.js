@@ -32,6 +32,10 @@ const orderItemSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
+    stockDeducted: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false },
 );
