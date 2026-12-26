@@ -11,7 +11,8 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "lint": "eslint .",
@@ -33,6 +34,9 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
-    "nodemon": "^3.1.11"
+    "mongodb-memory-server": "^12.1.0",
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
