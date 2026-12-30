@@ -10,4 +10,5 @@ eslint.config.js
 vitest.config.js
 Dockerfile
 .dockerignore
+wrangler.jsonc
 npm-debug.log*
