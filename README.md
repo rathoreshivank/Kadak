@@ -9,8 +9,6 @@ Built as a learning project to practise the parts of e-commerce that are easy to
 | Desktop | Phone |
 | :---: | :---: |
 | <img src=".github/screenshots/desktop-home.png" alt="Home page on desktop" width="620"> | <img src=".github/screenshots/mobile-home.png" alt="Home page on phone" width="200"> |
-| <img src=".github/screenshots/desktop-shop.png" alt="Shop page with filters on desktop" width="620"> | <img src=".github/screenshots/mobile-shop.png" alt="Shop page on phone" width="200"> |
-| <img src=".github/screenshots/desktop-product.png" alt="Product page on desktop" width="620"> | <img src=".github/screenshots/mobile-product.png" alt="Product page on phone" width="200"> |
 
 ## How it works
 
