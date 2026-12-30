@@ -195,7 +195,7 @@ export default function HomePage() {
           ) : (
             <ProductCarousel products={data?.products || []} loading={isLoading} label="Bestsellers" />
           )}
-          {data?.products.length === 0 && <p>Our shelves are empty today.</p>}
+          {data?.products?.length === 0 && <p>Our shelves are empty today.</p>}
         </div>
       </section>
 

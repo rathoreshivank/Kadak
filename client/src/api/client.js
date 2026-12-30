@@ -23,14 +23,27 @@ export async function apiRequest(path, { method = "GET", body, auth = true } = {
 
   const text = await response.text();
   let data;
+  let isJson = false;
   try {
     data = text ? JSON.parse(text) : null;
+    isJson = true;
   } catch {
     data = text;
   }
 
   if (!response.ok) {
-    const error = new Error(data?.message || `Request failed (${response.status})`);
+    const error = new Error(
+      (isJson && data?.message) || `Request failed (${response.status})`
+    );
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+
+  if (text && !isJson) {
+    const error = new Error(
+      "API returned an unexpected non-JSON response. Check VITE_API_URL."
+    );
     error.status = response.status;
     error.data = data;
     throw error;
