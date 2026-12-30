@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import mongoose from "mongoose";
 import authRoutes from "./routes/authRoute.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
@@ -51,6 +52,24 @@ app.use("/api/orders", orderRoutes);
 
 app.get("/", (_request, response) => {
   response.json({ message: "Kadak API is running" });
+});
+
+const DB_STATES = {
+  0: "disconnected",
+  1: "connected",
+  2: "connecting",
+  3: "disconnecting",
+};
+
+app.get("/health", (_req, res) => {
+  const readyState = mongoose.connection.readyState;
+  const isHealthy = readyState === 1;
+  res.set("Cache-Control", "no-store");
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? "ok" : "error",
+    db: DB_STATES[readyState] || "unknown",
+    uptime: Math.floor(process.uptime()),
+  });
 });
 
 // 404 handler for unmatched routes
