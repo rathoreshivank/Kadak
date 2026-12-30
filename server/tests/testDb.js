@@ -1,12 +1,10 @@
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
 import User from "../src/models/user.model.js";
 import Product from "../src/models/product.model.js";
 import Cart from "../src/models/cart.model.js";
 import Order from "../src/models/order.model.js";
 import generateToken from "../src/utils/generateToken.js";
 
-let mongoServer;
 let userCounter = 0;
 let productCounter = 0;
 
@@ -21,20 +19,19 @@ export const VALID_SHIPPING_ADDRESS = {
 
 export async function connectTestDB() {
   const externalUri = process.env.TEST_MONGO_URI?.trim();
-  if (externalUri) {
-    // Safety guard: refuse to run against any database whose name does not include "test"
-    const parsed = new URL(externalUri);
-    const dbName = parsed.pathname.replace(/^\//, "");
-    if (!dbName || !/test/i.test(dbName)) {
-      throw new Error(
-        `Refusing to run tests against database "${dbName || "(default)"}". TEST_MONGO_URI must target a database name containing "test" (e.g. kadak_test).`
-      );
-    }
-    await mongoose.connect(externalUri);
-  } else {
-    mongoServer = await MongoMemoryServer.create();
-    await mongoose.connect(mongoServer.getUri());
+  if (!externalUri) {
+    throw new Error("TEST_MONGO_URI is required for tests. Set it to a database name containing 'test'.");
   }
+
+  // Safety guard: refuse to run against any database whose name does not include "test"
+  const parsed = new URL(externalUri);
+  const dbName = parsed.pathname.replace(/^\//, "");
+  if (!dbName || !/test/i.test(dbName)) {
+    throw new Error(
+      `Refusing to run tests against database "${dbName || "(default)"}". TEST_MONGO_URI must target a database name containing "test" (e.g. kadak_test).`
+    );
+  }
+  await mongoose.connect(externalUri);
 
   // Ensure unique indexes exist before any test expects duplicate-key errors
   await Promise.all([
@@ -52,10 +49,6 @@ export async function clearTestDB() {
 
 export async function closeTestDB() {
   await mongoose.disconnect();
-  if (mongoServer) {
-    await mongoServer.stop();
-    mongoServer = undefined;
-  }
 }
 
 export async function createUser(overrides = {}) {
