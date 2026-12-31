@@ -15,6 +15,7 @@ jobs:
 
     # Run the same steps twice, once per image, in parallel
     strategy:
+      fail-fast: false   # if one image fails, still finish the other
       matrix:
         service: [server, client]
 
@@ -31,10 +32,12 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # Turn the release tag into image tags: v1.0.1 -> 1.0.1 and latest
+      # The image name is written out because it is public; GitHub hides any text
+      # containing a secret, which would blank out the username here.
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/kadak-${{ matrix.service }}
+          images: docker.io/shivanksky/kadak-${{ matrix.service }}
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
