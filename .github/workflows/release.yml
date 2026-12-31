@@ -51,3 +51,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+
+  deploy:
+    name: Deploy server to Render
+    # Wait until both images are pushed; skip pre-releases (e.g. v1.1.0-beta)
+    needs: docker
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      # Ask Render to deploy the exact image for this release (v1.0.2 -> kadak-server:1.0.2)
+      - name: Trigger Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#v}"
+          IMAGE="docker.io%2Fshivanksky%2Fkadak-server%3A${VERSION}"
+          echo "Deploying kadak-server:${VERSION} to Render"
+          curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&imgURL=${IMAGE}"
